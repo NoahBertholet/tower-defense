@@ -15,10 +15,13 @@ public class CellViewModel : ViewModelBase
     public IBrush Fill => Type switch
     {
         CellType.Path => Brushes.SandyBrown,
-        CellType.Buildable => Brushes.ForestGreen,
+        CellType.Buildable => Brushes.Gray,
         CellType.Spawn => Brushes.Red,
         CellType.Base => Brushes.SteelBlue,
+        CellType.Empty => Brushes.ForestGreen,
         _ => Brushes.DimGray
     };
+
+    // Traduit l'enum en booléen pour Classes.buildable dans le XAML
     public bool IsBuildable => Type == CellType.Buildable;
 }
