@@ -5,11 +5,13 @@ namespace TowerDefense.App.ViewModels;
 
 public class CellViewModel : ViewModelBase
 {
-    public CellViewModel(CellType type)
+    public CellViewModel(GridPosition position, CellType type)
     {
+        Position = position;
         Type = type;
     }
 
+    public GridPosition Position { get; }   // utile pour savoir où poser une tour au clic
     public CellType Type { get; }
 
     public IBrush Fill => Type switch

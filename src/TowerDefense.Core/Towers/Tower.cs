@@ -15,6 +15,15 @@ public class Tower
         Cooldown = cooldown;
     }
 
+    // Construit une tour à partir d'un modèle (archer, canon...)
+    public Tower(GridPosition position, TowerType type)
+        : this(position, type.Damage, type.Range, type.Cooldown)
+    {
+        Type = type;
+    }
+
+    public TowerType? Type { get; }    // null pour le canon de la base
+
     public GridPosition Position { get; }
     public int Damage { get; }         // dégâts de base par tir
     public double Range { get; }       // portée, en cases
@@ -23,6 +32,10 @@ public class Tower
     // Multiplicateurs pour le godmode (1 = normal)
     public double DamageMultiplier { get; set; } = 1.0;
     public double FireRateMultiplier { get; set; } = 1.0;
+
+    // Pour l'affichage : dernière cible touchée et temps écoulé depuis ce tir
+    public Enemy? LastTarget { get; private set; }
+    public double TimeSinceLastShot { get; private set; } = double.MaxValue;
 
     public int EffectiveDamage => (int)Math.Round(Damage * DamageMultiplier);
     public double EffectiveCooldown => Cooldown / FireRateMultiplier;
@@ -39,6 +52,9 @@ public class Tower
     // Renvoie l'ennemi touché, ou null si la tour n'a pas tiré.
     public Enemy? Update(double deltaSeconds, IEnumerable<Enemy> enemies)
     {
+        TimeSinceLastShot += deltaSeconds;
+
+        // Le timer descend même sans ennemi : une tour rechargée tire dès qu'un ennemi entre à portée
         _cooldownTimer = Math.Max(0, _cooldownTimer - deltaSeconds);
         if (_cooldownTimer > 0) return null;
 
@@ -50,6 +66,8 @@ public class Tower
 
         target.TakeDamage(EffectiveDamage);
         _cooldownTimer = EffectiveCooldown;
+        LastTarget = target;
+        TimeSinceLastShot = 0;
         return target;
     }
 }

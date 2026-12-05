@@ -24,50 +24,119 @@
             <Setter Property="BorderBrush" Value="Gold" />
             <Setter Property="BorderThickness" Value="2" />
             <Setter Property="BoxShadow" Value="0 0 6 0 Gold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <!-- Une tour qui tire : bordure jaune épaisse -->
+        <Style Selector="Border.tower">
+            <Setter Property="BorderBrush" Value="White" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.tower.firing">
+            <Setter Property="BorderBrush" Value="Yellow" />
+            <Setter Property="BorderThickness" Value="4" />
         </Style>
     </Window.Styles>
 
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-        <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
+    <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-        <Panel>
-            <!-- Couche 1 : la grille -->
-            <ItemsControl ItemsSource="{Binding Cells}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="{Binding Columns}" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CellViewModel">
-                        <Border Width="40" Height="40"
-                                Background="{Binding Fill}"
-                                Classes="cell"
-                                Classes.buildable="{Binding IsBuildable}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+        <!-- Colonne de gauche : le jeu -->
+        <StackPanel Grid.Column="0" Spacing="10">
+            <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
 
-            <!-- Couche 2 : les ennemis, par-dessus -->
-            <ItemsControl ItemsSource="{Binding Enemies}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.Styles>
-                    <Style Selector="ContentPresenter" x:DataType="vm:EnemyViewModel">
-                        <Setter Property="Canvas.Left" Value="{Binding Left}" />
-                        <Setter Property="Canvas.Top" Value="{Binding Top}" />
-                    </Style>
-                </ItemsControl.Styles>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:EnemyViewModel">
-                        <Ellipse Width="20" Height="20" Fill="Crimson" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </Panel>
-    </StackPanel>
+            <Panel>
+                <!-- Couche 1 : la grille (cliquable) -->
+                <ItemsControl ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding Columns}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CellViewModel">
+                            <Border Width="40" Height="40"
+                                    Background="{Binding Fill}"
+                                    Classes="cell"
+                                    Classes.buildable="{Binding IsBuildable}"
+                                    Tapped="OnCellTapped" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Couche 2 : les tours (ne bloquent pas les clics) -->
+                <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TowerViewModel">
+                            <Panel Width="40" Height="40">
+                                <!-- Trait de tir vers la cible, visible juste après un tir -->
+                                <Line StartPoint="20,20" EndPoint="{Binding ShotEnd}"
+                                      Stroke="Yellow" StrokeThickness="3"
+                                      IsVisible="{Binding IsFiring}" />
+                                <Border Width="30" Height="30" CornerRadius="15"
+                                        Background="{Binding Fill}"
+                                        Classes="tower"
+                                        Classes.firing="{Binding IsFiring}">
+                                    <TextBlock Text="{Binding Letter}" Foreground="White" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Panel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Couche 3 : les ennemis, par-dessus -->
+                <ItemsControl ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:EnemyViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EnemyViewModel">
+                            <Ellipse Width="20" Height="20" Fill="Crimson" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
+        </StackPanel>
+
+        <!-- Colonne de droite, en haut : les tours qu'il reste à bâtir -->
+        <Border Grid.Column="1" VerticalAlignment="Top" Margin="20,0,0,0" Padding="10"
+                Width="220" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Tours à bâtir" FontSize="16" FontWeight="Bold" />
+                <ListBox ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TowerStockViewModel">
+                            <StackPanel>
+                                <TextBlock>
+                                    <Run Text="{Binding Name}" FontWeight="Bold" />
+                                    <Run Text="{Binding Count, StringFormat=' × {0}'}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Details}" FontSize="11" Opacity="0.7" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="Choisis une tour, puis clique sur une case grise."
+                           TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>
-
