@@ -15,7 +15,9 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <ItemsControl ItemsSource="{Binding Cells}">
+    <ItemsControl ItemsSource="{Binding Cells}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
                 <UniformGrid Columns="{Binding Columns}" />
