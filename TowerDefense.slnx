@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TowerDefense.App/TowerDefense.App.csproj" />
+    <Project Path="src/TowerDefense.Core/TowerDefense.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TowerDefense.Tests/TowerDefense.Tests.csproj" />
+  </Folder>
+</Solution>
