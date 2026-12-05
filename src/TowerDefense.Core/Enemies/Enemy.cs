@@ -5,22 +5,51 @@ namespace TowerDefense.Core.Enemies;
 public class Enemy
 {
     private readonly IReadOnlyList<GridPosition> _path;
-    private double _distance;   // nombre de cases parcourues depuis le spawn
+    private double _distance;      // nombre de cases parcourues depuis le spawn
+    private double _attackTimer;   // temps écoulé depuis le dernier coup porté à la base
 
-    public Enemy(IReadOnlyList<GridPosition> path, double speed)
+    public Enemy(IReadOnlyList<GridPosition> path, double speed, int health,
+                 int damage, double attackCooldown)
     {
         _path = path;
         Speed = speed;
+        Health = health;
+        Damage = damage;
+        AttackCooldown = attackCooldown;
     }
 
-    public double Speed { get; }   // en cases par seconde
+    public double Speed { get; }            // en cases par seconde
+    public int Health { get; private set; }
+    public int Damage { get; }              // dégâts infligés à la base par coup
+    public double AttackCooldown { get; }   // secondes entre deux coups
 
-    public bool HasReachedBase => _distance >= _path.Count - 1;
+    public bool IsDead => Health <= 0;
+
+    // L'ennemi s'arrête sur la case juste avant la base (avant-dernière case du chemin)
+    private int StopIndex => Math.Max(0, _path.Count - 2);
+    public bool IsAtBase => _distance >= StopIndex;
 
     public void Update(double deltaSeconds)
     {
-        if (HasReachedBase) return;
-        _distance = Math.Min(_distance + Speed * deltaSeconds, _path.Count - 1);
+        if (IsAtBase) return;
+        _distance = Math.Min(_distance + Speed * deltaSeconds, StopIndex);
+    }
+
+    // Renvoie true quand l'ennemi frappe la base (une fois par cooldown)
+    public bool TryAttack(double deltaSeconds)
+    {
+        if (!IsAtBase || IsDead) return false;
+
+        _attackTimer += deltaSeconds;
+        if (_attackTimer < AttackCooldown) return false;
+
+        _attackTimer = 0;
+        return true;
+    }
+
+    public void TakeDamage(int amount)
+    {
+        Health = Math.Max(0, Health - amount);
     }
 
     public Position Position

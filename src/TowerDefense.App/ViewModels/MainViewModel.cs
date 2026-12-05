@@ -39,7 +39,7 @@ public partial class MainViewModel : ViewModelBase
         BaseHealth = _game.BaseHealth;
 
         // Un seul ennemi pour tester l'affichage (les vagues viendront plus tard)
-        Enemy first = _game.SpawnEnemy(speed: 1.5);
+        Enemy first = _game.SpawnEnemy(speed: 1.5, health: 10, damage: 1, attackCooldown: 1.0);
         Enemies.Add(new EnemyViewModel(first));
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
@@ -60,7 +60,7 @@ public partial class MainViewModel : ViewModelBase
         for (int i = Enemies.Count - 1; i >= 0; i--)
         {
             if (!_game.Enemies.Contains(Enemies[i].Enemy))
-                Enemies.RemoveAt(i);      // l'ennemi a atteint la base
+                Enemies.RemoveAt(i);      // l'ennemi est mort
             else
                 Enemies[i].Refresh();     // il bouge : on recalcule Left/Top
         }

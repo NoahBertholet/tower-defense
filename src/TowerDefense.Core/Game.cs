@@ -17,9 +17,9 @@ public class Game
     public int BaseHealth { get; private set; }
     public IReadOnlyList<Enemy> Enemies => _enemies;
 
-    public Enemy SpawnEnemy(double speed)
+    public Enemy SpawnEnemy(double speed, int health, int damage, double attackCooldown)
     {
-        var enemy = new Enemy(Map.Path, speed);
+        var enemy = new Enemy(Map.Path, speed, health, damage, attackCooldown);
         _enemies.Add(enemy);
         return enemy;
     }
@@ -27,9 +27,14 @@ public class Game
     public void Update(double deltaSeconds)
     {
         foreach (Enemy enemy in _enemies)
-            enemy.Update(deltaSeconds);
+        {
+            if (!enemy.IsAtBase)
+                enemy.Update(deltaSeconds);                 // il avance
+            else if (enemy.TryAttack(deltaSeconds))
+                BaseHealth = Math.Max(0, BaseHealth - enemy.Damage);   // il frappe la base
+        }
 
-        int arrived = _enemies.RemoveAll(e => e.HasReachedBase);
-        BaseHealth -= arrived;   // plus tard : dégâts selon le type d'ennemi
+        // Seuls les ennemis morts disparaissent
+        _enemies.RemoveAll(e => e.IsDead);
     }
 }
