@@ -15,21 +15,45 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <ItemsControl ItemsSource="{Binding Cells}"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <UniformGrid Columns="{Binding Columns}" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:CellViewModel">
-                <Border Width="40" Height="40"
-                        Background="{Binding Fill}"
-                        BorderBrush="Black" BorderThickness="0.5" />
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
 
+        <Panel>
+            <!-- Couche 1 : la grille -->
+            <ItemsControl ItemsSource="{Binding Cells}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding Columns}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CellViewModel">
+                        <Border Width="40" Height="40"
+                                Background="{Binding Fill}"
+                                BorderBrush="Black" BorderThickness="0.5" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Couche 2 : les ennemis, par-dessus -->
+            <ItemsControl ItemsSource="{Binding Enemies}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.Styles>
+                    <Style Selector="ContentPresenter" x:DataType="vm:EnemyViewModel">
+                        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                    </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EnemyViewModel">
+                        <Ellipse Width="20" Height="20" Fill="Crimson" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Panel>
+    </StackPanel>
 </Window>
