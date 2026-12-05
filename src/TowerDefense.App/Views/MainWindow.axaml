@@ -10,10 +10,22 @@
         Title="TowerDefense.App">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-        to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
+
+    <Window.Styles>
+        <!-- Toutes les cases : fine bordure noire -->
+        <Style Selector="Border.cell">
+            <Setter Property="BorderBrush" Value="Black" />
+            <Setter Property="BorderThickness" Value="0.5" />
+        </Style>
+        <!-- Cases constructibles : toujours en surbrillance (déclaré APRÈS .cell) -->
+        <Style Selector="Border.buildable">
+            <Setter Property="BorderBrush" Value="Gold" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BoxShadow" Value="0 0 6 0 Gold" />
+        </Style>
+    </Window.Styles>
 
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
         <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
@@ -30,7 +42,8 @@
                     <DataTemplate x:DataType="vm:CellViewModel">
                         <Border Width="40" Height="40"
                                 Background="{Binding Fill}"
-                                BorderBrush="Black" BorderThickness="0.5" />
+                                Classes="cell"
+                                Classes.buildable="{Binding IsBuildable}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -57,3 +70,4 @@
         </Panel>
     </StackPanel>
 </Window>
+

@@ -16,8 +16,9 @@ public class CellViewModel : ViewModelBase
     {
         CellType.Path => Brushes.SandyBrown,
         CellType.Buildable => Brushes.ForestGreen,
-        CellType.Spawn => Brushes.MediumPurple,
+        CellType.Spawn => Brushes.Red,
         CellType.Base => Brushes.SteelBlue,
         _ => Brushes.DimGray
     };
+    public bool IsBuildable => Type == CellType.Buildable;
 }
