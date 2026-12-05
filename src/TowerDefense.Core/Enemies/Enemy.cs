@@ -25,6 +25,9 @@ public class Enemy
 
     public bool IsDead => Health <= 0;
 
+    // Distance parcourue sur le chemin : sert aux tours pour viser l'ennemi le plus avancé
+    public double Progress => _distance;
+
     // L'ennemi s'arrête sur la case juste avant la base (avant-dernière case du chemin)
     private int StopIndex => Math.Max(0, _path.Count - 2);
     public bool IsAtBase => _distance >= StopIndex;

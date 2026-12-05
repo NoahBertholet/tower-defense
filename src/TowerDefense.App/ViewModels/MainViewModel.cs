@@ -36,6 +36,7 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(map.GetCell(new GridPosition(r, c))));
 
         _game = new Game(map, baseHealth: 10);
+        _game.InstallBaseCannon(damage: 2, range: 1.5, cooldown: 1.0);   // le canon de la base
         BaseHealth = _game.BaseHealth;
 
         // Un seul ennemi pour tester l'affichage (les vagues viendront plus tard)
