@@ -42,6 +42,7 @@
         <!-- Colonne de gauche : le jeu -->
         <StackPanel Grid.Column="0" Spacing="10">
             <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
+            <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" />
 
             <Panel>
                 <!-- Couche 1 : la grille (cliquable) -->

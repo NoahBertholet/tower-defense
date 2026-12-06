@@ -33,6 +33,8 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private int _baseHealth;
 
+    [ObservableProperty]
+    private int _gold;
     // La tour choisie dans la liste en haut à droite
     [ObservableProperty]
     private TowerStockViewModel? _selectedStock;
@@ -50,8 +52,10 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(position, map.GetCell(position)));
             }
 
-        _game = new Game(map, baseHealth: 20);
+        _game = new Game(map, baseHealth: 20, startingGold: 100);
         BaseHealth = _game.BaseHealth;
+        Gold = _game.Gold;
+
 
         // Le canon de la base
         Tower cannon = _game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
@@ -77,6 +81,7 @@ public partial class MainViewModel : ViewModelBase
         if (tower is null) return;   // pas de stock, case occupée ou non constructible
 
         Towers.Add(new TowerViewModel(tower));
+        Gold = _game.Gold;
 
     }
 
@@ -106,6 +111,7 @@ public partial class MainViewModel : ViewModelBase
             tower.Refresh();              // affiche ou cache le trait de tir
 
         BaseHealth = _game.BaseHealth;
+        Gold = _game.Gold;
     }
 
     private void SpawnEnemies(double delta)
