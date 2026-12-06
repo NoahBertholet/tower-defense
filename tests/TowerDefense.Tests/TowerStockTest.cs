@@ -28,7 +28,7 @@ public class TowerStockTests
     {
         Game game = NewGame();
 
-        Assert.Null(game.BuildTower(new GridPosition(1, 0), TowerType.Canon));
+        Assert.Null(game.BuildTower(new GridPosition(1, 0), TowerType.Frost));
         Assert.Empty(game.Towers);
     }
 

@@ -50,17 +50,17 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(position, map.GetCell(position)));
             }
 
-        _game = new Game(map, baseHealth: 10);
+        _game = new Game(map, baseHealth: 20);
         BaseHealth = _game.BaseHealth;
 
         // Le canon de la base
-        Tower cannon = _game.InstallBaseCannon(damage: 2, range: 1.5, cooldown: 1.0);
+        Tower cannon = _game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
         Towers.Add(new TowerViewModel(cannon));
 
         // Les tours qu'il reste à bâtir
         _game.AddToStock(TowerType.Archer, 3);
-        _game.AddToStock(TowerType.Canon, 2);
-        _game.AddToStock(TowerType.Sniper, 1);
+        _game.AddToStock(TowerType.Frost, 2);
+        _game.AddToStock(TowerType.Mortier, 1);
         foreach (TowerType type in _game.Stock.Keys)
             Stock.Add(new TowerStockViewModel(_game, type));
         SelectedStock = Stock.FirstOrDefault();
@@ -118,7 +118,7 @@ public partial class MainViewModel : ViewModelBase
         _spawnTimer -= delta;
         if (_spawnTimer > 0) return;
 
-        _game.SpawnEnemy(speed: 1.0, health: 6, damage: 1, attackCooldown: 1.0);
+        _game.SpawnEnemy(speed: 1.0, health: 60, damage: 1, attackCooldown: 1.0);
         _spawnedCount++;
         _spawnTimer = SpawnInterval;
     }

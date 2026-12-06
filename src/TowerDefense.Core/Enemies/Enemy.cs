@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using TowerDefense.Core.Maps;
 
 namespace TowerDefense.Core.Enemies;
@@ -9,15 +10,17 @@ public class Enemy
     private double _attackTimer;   // temps écoulé depuis le dernier coup porté à la base
 
     public Enemy(IReadOnlyList<GridPosition> path, double speed, int health,
-                 int damage, double attackCooldown)
+                 int damage, double attackCooldown, int reward = 10)
     {
         _path = path;
         Speed = speed;
         Health = health;
         Damage = damage;
         AttackCooldown = attackCooldown;
+        Reward = reward;
     }
 
+    public int Reward { get; }
     public double Speed { get; }            // en cases par seconde
     public int Health { get; private set; }
     public int Damage { get; }              // dégâts infligés à la base par coup

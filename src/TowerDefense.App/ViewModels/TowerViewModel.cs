@@ -28,8 +28,8 @@ public partial class TowerViewModel : ViewModelBase
     public IBrush Fill => Tower.Type?.Name switch
     {
         "Archer" => Brushes.DarkGreen,
-        "Canon" => Brushes.SaddleBrown,
-        "Sniper" => Brushes.Indigo,
+        "Frost" => Brushes.DeepSkyBlue,
+        "Mortier" => Brushes.OrangeRed,
         _ => Brushes.Black          // canon de la base
     };
 
