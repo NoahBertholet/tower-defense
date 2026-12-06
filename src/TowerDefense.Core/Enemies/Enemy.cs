@@ -15,11 +15,17 @@ public class Enemy
         _path = path;
         Speed = speed;
         Health = health;
+        MaxHealth = health;
         Damage = damage;
         AttackCooldown = attackCooldown;
         Reward = reward;
     }
 
+    public Enemy(IReadOnlyList<GridPosition> path, EnemyType type, int healthPercent = 100) : this(path, type.Speed, type.Health * healthPercent / 100, type.Damage, type.AttackCooldown, type.Reward) { Type = type; }
+
+    public int MaxHealth { get; }
+
+    public EnemyType? Type { get; }
     public int Reward { get; }
     public double Speed { get; }            // en cases par seconde
     public int Health { get; private set; }

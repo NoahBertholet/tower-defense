@@ -121,7 +121,8 @@ public partial class MainViewModel : ViewModelBase
         _spawnTimer -= delta;
         if (_spawnTimer > 0) return;
 
-        _game.SpawnEnemy(speed: 1.0, health: 60, damage: 1, attackCooldown: 1.0);
+        _game.SpawnEnemy(EnemyType.All[_spawnedCount % EnemyType.All.Count]);
+
         _spawnedCount++;
         _spawnTimer = SpawnInterval;
     }

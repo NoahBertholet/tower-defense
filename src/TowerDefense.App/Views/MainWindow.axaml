@@ -110,7 +110,18 @@
                     </ItemsControl.Styles>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:EnemyViewModel">
-                            <Ellipse Width="20" Height="20" Fill="Crimson" />
+                            <!-- Corps de l'ennemi : taille et couleur selon son type -->
+                            <Panel Width="{Binding Size}" Height="{Binding Size}">
+                                <Ellipse Fill="{Binding Fill}" />
+                                <TextBlock Text="{Binding Letter}" Foreground="White" FontWeight="Bold" FontSize="11"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <!-- Barre de vie, juste au-dessus du rond (marge négative) -->
+                                <Border Width="{Binding Size}" Height="4" Background="DarkRed"
+                                        VerticalAlignment="Top" Margin="0,-7,0,0">
+                                    <Border Width="{Binding HealthBarWidth}" Background="LimeGreen"
+                                            HorizontalAlignment="Left" />
+                                </Border>
+                            </Panel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

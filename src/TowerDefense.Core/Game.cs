@@ -35,6 +35,13 @@ public class Game
         return enemy;
     }
 
+    public Enemy SpawnEnemy(EnemyType type, int healthPercent = 100)
+    {
+        var enemy = new Enemy(Map.Path, type, healthPercent);
+        _enemies.Add(enemy);
+        return enemy;
+    }
+
     // Une tour se pose uniquement sur une case constructible et libre
     public bool CanPlaceTower(GridPosition position) =>
         Map.IsBuildable(position) && !_towers.Any(t => t.Position == position);
