@@ -8,20 +8,21 @@ public class Game
 {
     private readonly List<Enemy> _enemies = new();
     private readonly List<Tower> _towers = new();
-    private readonly Dictionary<TowerType, int> _stock = new();   // tours encore à bâtir
 
-    public Game(Map map, int baseHealth)
+    public Game(Map map, int baseHealth, int startingGold = 0)
     {
         Map = map;
         BaseHealth = baseHealth;
+        Gold = startingGold;
     }
 
     public Map Map { get; }
     public int BaseHealth { get; private set; }
+
+    public int Gold { get; private set; }
     public IReadOnlyList<Enemy> Enemies => _enemies;
     public IReadOnlyList<Tower> Towers => _towers;
     public Tower? BaseCannon { get; private set; }
-    public IReadOnlyDictionary<TowerType, int> Stock => _stock;
 
     // Multiplicateurs du godmode, appliqués à toutes les tours (1 = normal)
     public double DamageMultiplier { get; private set; } = 1.0;
@@ -47,22 +48,14 @@ public class Game
         return tower;
     }
 
-    public void AddToStock(TowerType type, int count)
-    {
-        if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
-        _stock[type] = StockOf(type) + count;
-    }
-
-    public int StockOf(TowerType type) => _stock.TryGetValue(type, out int n) ? n : 0;
-
-    // Bâtit une tour du stock : il faut qu'il en reste et que la case soit libre et constructible
+    // Bâtit une tour : la case doit être libre et constructible
     public Tower? BuildTower(GridPosition position, TowerType type)
     {
-        if (StockOf(type) == 0 || !CanPlaceTower(position)) return null;
+        if (Gold < type.Cost || !CanPlaceTower(position)) return null;
 
         var tower = new Tower(position, type);
         AddTower(tower);
-        _stock[type]--;
+        Gold -= type.Cost;
         return tower;
     }
 
@@ -98,6 +91,7 @@ public class Game
         foreach (Tower tower in _towers)
             tower.Update(deltaSeconds, _enemies);                      // les tours tirent
 
+        Gold += _enemies.Where(e => e.IsDead).Sum(e => e.Reward);
         // Seuls les ennemis morts disparaissent
         _enemies.RemoveAll(e => e.IsDead);
     }

@@ -127,7 +127,7 @@
                             <StackPanel>
                                 <TextBlock>
                                     <Run Text="{Binding Name}" FontWeight="Bold" />
-                                    <Run Text="{Binding Count, StringFormat=' × {0}'}" />
+                                    <Run Text="{Binding Cost, StringFormat=' : {0} or'}" />
                                 </TextBlock>
                                 <TextBlock Text="{Binding Details}" FontSize="11" Opacity="0.7" />
                             </StackPanel>

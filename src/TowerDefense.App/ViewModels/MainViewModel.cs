@@ -57,12 +57,9 @@ public partial class MainViewModel : ViewModelBase
         Tower cannon = _game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
         Towers.Add(new TowerViewModel(cannon));
 
-        // Les tours qu'il reste à bâtir
-        _game.AddToStock(TowerType.Archer, 3);
-        _game.AddToStock(TowerType.Frost, 2);
-        _game.AddToStock(TowerType.Mortier, 1);
-        foreach (TowerType type in _game.Stock.Keys)
-            Stock.Add(new TowerStockViewModel(_game, type));
+        // Les tours du magasin
+        foreach (TowerType type in TowerType.All)
+            Stock.Add(new TowerStockViewModel(type));
         SelectedStock = Stock.FirstOrDefault();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
@@ -80,7 +77,7 @@ public partial class MainViewModel : ViewModelBase
         if (tower is null) return;   // pas de stock, case occupée ou non constructible
 
         Towers.Add(new TowerViewModel(tower));
-        SelectedStock.Refresh();
+
     }
 
     private void OnTick(object? sender, EventArgs e)
