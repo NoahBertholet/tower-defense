@@ -1,6 +1,7 @@
 using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
 using TowerDefense.Core.Towers;
+using TowerDefense.Core.Waves;
 
 namespace TowerDefense.Core;
 
@@ -9,11 +10,23 @@ public class Game
     private readonly List<Enemy> _enemies = new();
     private readonly List<Tower> _towers = new();
 
-    public Game(Map map, int baseHealth, int startingGold = 0)
+    // Vagues
+    public const double SpawnInterval = 1.0;        // un ennemi par seconde
+    public const double PauseBetweenWaves = 15.0;   // secondes entre la fin d'une vague et la suivante
+    public const int WaveBonus = 20;                // or gagné à la fin de chaque vague
+
+    private readonly IReadOnlyList<Wave> _waves;
+    private readonly Queue<EnemyType> _toSpawn = new();   // ennemis de la vague pas encore apparus
+    private double _spawnTimer;
+    private int _healthPercent;
+    private bool _waveCleared;
+
+    public Game(Map map, int baseHealth, int startingGold = 0, IReadOnlyList<Wave>? waves = null)
     {
         Map = map;
         BaseHealth = baseHealth;
         Gold = startingGold;
+        _waves = waves ?? Array.Empty<Wave>();
     }
 
     public Map Map { get; }
@@ -23,6 +36,12 @@ public class Game
     public IReadOnlyList<Enemy> Enemies => _enemies;
     public IReadOnlyList<Tower> Towers => _towers;
     public Tower? BaseCannon { get; private set; }
+
+    public GameState State { get; private set; } = GameState.NotStarted;
+    public int WaveNumber { get; private set; }            // 0 tant que le jeu n'est pas lancé
+    public int WaveCount => _waves.Count;
+    public double TimeBeforeNextWave { get; private set; }
+    public bool IsBetweenWaves => State == GameState.Playing && _waveCleared;
 
     // Multiplicateurs du godmode, appliqués à toutes les tours (1 = normal)
     public double DamageMultiplier { get; private set; } = 1.0;
@@ -85,8 +104,22 @@ public class Game
             ApplyMultipliers(tower);
     }
 
+    // Bouton « Lancer le jeu »
+    public void Start()
+    {
+        if (State != GameState.NotStarted || _waves.Count == 0) return;
+
+        State = GameState.Playing;
+        StartWave(1);
+    }
+
     public void Update(double deltaSeconds)
     {
+        if (State is GameState.Won or GameState.Lost) return;   // partie terminée : tout est figé
+
+        if (State == GameState.Playing)
+            UpdateWaves(deltaSeconds);
+
         foreach (Enemy enemy in _enemies)
         {
             if (!enemy.IsAtBase)
@@ -101,6 +134,59 @@ public class Game
         Gold += _enemies.Where(e => e.IsDead).Sum(e => e.Reward);
         // Seuls les ennemis morts disparaissent
         _enemies.RemoveAll(e => e.IsDead);
+
+        if (BaseHealth <= 0)
+            State = GameState.Lost;
+    }
+
+    private void StartWave(int number)
+    {
+        WaveNumber = number;
+        Wave wave = _waves[number - 1];
+
+        _toSpawn.Clear();
+        foreach (EnemyType type in wave.SpawnOrder())
+            _toSpawn.Enqueue(type);
+
+        _healthPercent = wave.HealthPercent;
+        _spawnTimer = 0;          // le premier ennemi apparaît tout de suite
+        _waveCleared = false;
+        TimeBeforeNextWave = 0;
+    }
+
+    private void UpdateWaves(double deltaSeconds)
+    {
+        // 1. Faire apparaître les ennemis de la vague, un par SpawnInterval
+        if (_toSpawn.Count > 0)
+        {
+            _spawnTimer -= deltaSeconds;
+            if (_spawnTimer <= 0)
+            {
+                SpawnEnemy(_toSpawn.Dequeue(), _healthPercent);
+                _spawnTimer = SpawnInterval;
+            }
+            return;
+        }
+
+        // 2. Tous sont apparus : on attend qu'ils soient tous morts
+        if (_enemies.Count > 0) return;
+
+        // 3. Vague terminée : bonus, puis victoire ou pause avant la suivante
+        if (!_waveCleared)
+        {
+            _waveCleared = true;
+            Gold += WaveBonus;
+
+            if (WaveNumber >= _waves.Count)
+                State = GameState.Won;
+            else
+                TimeBeforeNextWave = PauseBetweenWaves;
+            return;
+        }
+
+        TimeBeforeNextWave = Math.Max(0, TimeBeforeNextWave - deltaSeconds);
+        if (TimeBeforeNextWave == 0)
+            StartWave(WaveNumber + 1);
     }
 
     private void AddTower(Tower tower)

@@ -5,24 +5,21 @@ using System.IO;
 using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using TowerDefense.Core;
 using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
 using TowerDefense.Core.Towers;
+using TowerDefense.Core.Waves;
 
 namespace TowerDefense.App.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    private const double SpawnInterval = 2.0;   // un ennemi toutes les 2 s (temporaire, avant les vagues)
-    private const int MaxEnemies = 20;
-
     private readonly Game _game;
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch = new();
     private double _lastTime;
-    private double _spawnTimer;
-    private int _spawnedCount;
 
     public int Columns { get; }
     public ObservableCollection<CellViewModel> Cells { get; } = new();
@@ -35,6 +32,17 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private int _gold;
+
+    // Vagues et état de la partie
+    [ObservableProperty]
+    private string _waveText = "";
+
+    [ObservableProperty]
+    private string _statusText = "";
+
+    [ObservableProperty]
+    private bool _canStart = true;
+
     // La tour choisie dans la liste en haut à droite
     [ObservableProperty]
     private TowerStockViewModel? _selectedStock;
@@ -52,7 +60,7 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(position, map.GetCell(position)));
             }
 
-        _game = new Game(map, baseHealth: 20, startingGold: 100);
+        _game = new Game(map, baseHealth: 20, startingGold: 100, waves: Wave.All);
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
 
@@ -66,16 +74,27 @@ public partial class MainViewModel : ViewModelBase
             Stock.Add(new TowerStockViewModel(type));
         SelectedStock = Stock.FirstOrDefault();
 
+        RefreshStatus();
+
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
         _stopwatch.Start();
         _timer.Start();
     }
 
+    // Bouton « Lancer le jeu » : [RelayCommand] génère la propriété StartGameCommand
+    [RelayCommand]
+    private void StartGame()
+    {
+        _game.Start();
+        RefreshStatus();
+    }
+
     // Appelée par la vue quand on clique sur une case
     public void OnCellClicked(CellViewModel cell)
     {
         if (SelectedStock is null) return;
+        if (_game.State is GameState.Won or GameState.Lost) return;   // partie terminée
 
         Tower? tower = _game.BuildTower(cell.Position, SelectedStock.Type);
         if (tower is null) return;   // pas de stock, case occupée ou non constructible
@@ -91,7 +110,6 @@ public partial class MainViewModel : ViewModelBase
         double delta = now - _lastTime;
         _lastTime = now;
 
-        SpawnEnemies(delta);
         _game.Update(delta);   // toute la logique reste dans Core
 
         // Synchroniser les ViewModels avec le modèle
@@ -112,18 +130,22 @@ public partial class MainViewModel : ViewModelBase
 
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
+        RefreshStatus();
     }
 
-    private void SpawnEnemies(double delta)
+    // Textes affichés au-dessus de la carte
+    private void RefreshStatus()
     {
-        if (_spawnedCount >= MaxEnemies) return;
+        WaveText = $"Vague {_game.WaveNumber} / {_game.WaveCount}";
+        CanStart = _game.State == GameState.NotStarted;
 
-        _spawnTimer -= delta;
-        if (_spawnTimer > 0) return;
-
-        _game.SpawnEnemy(EnemyType.All[_spawnedCount % EnemyType.All.Count]);
-
-        _spawnedCount++;
-        _spawnTimer = SpawnInterval;
+        StatusText = _game.State switch
+        {
+            GameState.NotStarted => "Pose tes tours, puis lance le jeu.",
+            GameState.Won => "Victoire ! Les 10 vagues sont repoussées.",
+            GameState.Lost => "Défaite : la base est détruite.",
+            _ when _game.IsBetweenWaves => $"Prochaine vague dans {Math.Ceiling(_game.TimeBeforeNextWave)} s",
+            _ => ""
+        };
     }
 }

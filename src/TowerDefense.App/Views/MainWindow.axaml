@@ -41,8 +41,15 @@
 
         <!-- Colonne de gauche : le jeu -->
         <StackPanel Grid.Column="0" Spacing="10">
-            <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" />
-            <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" />
+            <!-- Barre d'infos : bouton, vague, PV, or -->
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <Button Content="Lancer le jeu" Command="{Binding StartGameCommand}"
+                        IsEnabled="{Binding CanStart}" FontSize="16" />
+                <TextBlock Text="{Binding WaveText}" FontSize="18" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="Bold" Foreground="Orange" />
 
             <Panel>
                 <!-- Couche 1 : la grille (cliquable) -->
