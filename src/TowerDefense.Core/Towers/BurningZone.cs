@@ -24,7 +24,6 @@ public class BurningZone
     public bool IsOver => TimeLeft <= 0;
 
     public bool Contains(Enemy enemy)
-
     {
         double dx = enemy.Position.X - Center.X;
         double dy = enemy.Position.Y - Center.Y;
@@ -32,7 +31,6 @@ public class BurningZone
     }
 
     public void Update(double deltaSeconds, IEnumerable<Enemy> enemies)
-
     {
         double time = Math.Min(deltaSeconds, TimeLeft);
         TimeLeft -= time;
