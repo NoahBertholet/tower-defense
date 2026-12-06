@@ -50,7 +50,7 @@ public class Tower
 
     // Tire sur l'ennemi le plus avancé à portée si le cooldown est écoulé.
     // Renvoie l'ennemi touché, ou null si la tour n'a pas tiré.
-    public Enemy? Update(double deltaSeconds, IEnumerable<Enemy> enemies)
+    public virtual Enemy? Update(double deltaSeconds, IEnumerable<Enemy> enemies)
     {
         TimeSinceLastShot += deltaSeconds;
 
@@ -64,13 +64,13 @@ public class Tower
 
         if (target is null) return null;
 
-        Hit(target);
+        Hit(target, enemies);
         _cooldownTimer = EffectiveCooldown;
         LastTarget = target;
         TimeSinceLastShot = 0;
         return target;
     }
-    protected virtual void Hit(Enemy target)
+    protected virtual void Hit(Enemy target, IEnumerable<Enemy> enemies)
     {
         target.TakeDamage(EffectiveDamage);
     }

@@ -11,7 +11,7 @@ public class FrostTower : Tower
     public FrostTower(GridPosition position, TowerType type) : base(position, type) { }
 
     // Le Frost ne fait pas de dégâts : il ralentit
-    protected override void Hit(Enemy target)
+    protected override void Hit(Enemy target, IEnumerable<Enemy> Enemies)
     {
         target.ApplySlow(SlowFactor, SlowDuration);
     }
