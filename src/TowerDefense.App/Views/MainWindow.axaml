@@ -70,6 +70,27 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- Couche 1b : les zones de feu du Mortier, sous les tours et les ennemis -->
+                <ItemsControl ItemsSource="{Binding BurningZones}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="vm:BurningZoneViewModel">
+                            <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BurningZoneViewModel">
+                            <Ellipse Width="{Binding Size}" Height="{Binding Size}"
+                                     Fill="OrangeRed" Opacity="0.4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
                 <!-- Couche 2 : les tours (ne bloquent pas les clics) -->
                 <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
                     <ItemsControl.ItemsPanel>

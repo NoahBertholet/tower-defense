@@ -35,6 +35,9 @@ public class Game
     public int Gold { get; private set; }
     public IReadOnlyList<Enemy> Enemies => _enemies;
     public IReadOnlyList<Tower> Towers => _towers;
+
+    // Toutes les zones de feu en cours (pour l'affichage)
+    public IEnumerable<BurningZone> BurningZones => _towers.OfType<MortarTower>().SelectMany(m => m.Zones);
     public Tower? BaseCannon { get; private set; }
 
     public GameState State { get; private set; } = GameState.NotStarted;

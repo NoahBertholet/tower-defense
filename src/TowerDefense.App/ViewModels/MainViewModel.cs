@@ -25,6 +25,7 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<CellViewModel> Cells { get; } = new();
     public ObservableCollection<EnemyViewModel> Enemies { get; } = new();
     public ObservableCollection<TowerViewModel> Towers { get; } = new();
+    public ObservableCollection<BurningZoneViewModel> BurningZones { get; } = new();
     public ObservableCollection<TowerStockViewModel> Stock { get; } = new();
 
     [ObservableProperty]
@@ -127,6 +128,15 @@ public partial class MainViewModel : ViewModelBase
 
         foreach (TowerViewModel tower in Towers)
             tower.Refresh();              // affiche ou cache le trait de tir
+
+        // Zones de feu : on retire celles qui sont finies, on ajoute les nouvelles
+        var zones = _game.BurningZones.ToList();
+        for (int i = BurningZones.Count - 1; i >= 0; i--)
+            if (!zones.Contains(BurningZones[i].Zone))
+                BurningZones.RemoveAt(i);
+        foreach (BurningZone zone in zones)
+            if (!BurningZones.Any(vm => vm.Zone == zone))
+                BurningZones.Add(new BurningZoneViewModel(zone));
 
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
