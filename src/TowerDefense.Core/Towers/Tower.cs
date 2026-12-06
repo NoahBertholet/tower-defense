@@ -64,10 +64,14 @@ public class Tower
 
         if (target is null) return null;
 
-        target.TakeDamage(EffectiveDamage);
+        Hit(target);
         _cooldownTimer = EffectiveCooldown;
         LastTarget = target;
         TimeSinceLastShot = 0;
         return target;
+    }
+    protected virtual void Hit(Enemy target)
+    {
+        target.TakeDamage(EffectiveDamage);
     }
 }

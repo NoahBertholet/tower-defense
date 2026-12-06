@@ -79,7 +79,7 @@ public class Game
     {
         if (Gold < type.Cost || !CanPlaceTower(position)) return null;
 
-        var tower = new Tower(position, type);
+        Tower tower = type == TowerType.Frost ? new FrostTower(position, type) : new Tower(position, type);
         AddTower(tower);
         Gold -= type.Cost;
         return tower;

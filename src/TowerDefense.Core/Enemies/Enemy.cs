@@ -9,6 +9,17 @@ public class Enemy
     private double _distance;      // nombre de cases parcourues depuis le spawn
     private double _attackTimer;   // temps écoulé depuis le dernier coup porté à la base
 
+    private double _slowFactor = 1.0;
+    private double _slowTimer;
+
+    public bool IsSlowed => _slowTimer > 0;
+    public double CurrentSpeed => IsSlowed ? Speed * _slowFactor : Speed;
+
+    public void ApplySlow(double factor, double duration)
+    {
+        _slowFactor = factor;
+        _slowTimer = Math.Max(_slowTimer, duration);
+    }
     public Enemy(IReadOnlyList<GridPosition> path, double speed, int health,
                  int damage, double attackCooldown, int reward = 10)
     {
@@ -43,8 +54,9 @@ public class Enemy
 
     public void Update(double deltaSeconds)
     {
+        _slowTimer = Math.Max(0, _slowTimer - deltaSeconds);
         if (IsAtBase) return;
-        _distance = Math.Min(_distance + Speed * deltaSeconds, StopIndex);
+        _distance = Math.Min(_distance + CurrentSpeed * deltaSeconds, StopIndex);
     }
 
     // Renvoie true quand l'ennemi frappe la base (une fois par cooldown)
