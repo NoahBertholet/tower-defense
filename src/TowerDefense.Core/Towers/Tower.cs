@@ -8,26 +8,39 @@ public class Tower
 {
     private double _cooldownTimer;   // temps restant avant de pouvoir tirer à nouveau
 
+    private readonly int _baseDamage;      // dégâts au niveau 1
+    private readonly double _baseRange;    // portée au niveau 1
     public Tower(GridPosition position, int damage, double range, double cooldown)
     {
         Position = position;
-        Damage = damage;
-        Range = range;
+        _baseDamage = damage;
+        _baseRange = range;
         Cooldown = cooldown;
     }
+
+    public const int MaxLevel = 3;
+    public int Level { get; private set; } = 1;
 
     // Construit une tour à partir d'un modèle (archer, canon...)
     public Tower(GridPosition position, TowerType type)
         : this(position, type.Damage, type.Range, type.Cooldown)
     {
+        TotalSpent = type.Cost;
         Type = type;
     }
 
     public TowerType? Type { get; }    // null pour le canon de la base
 
     public GridPosition Position { get; }
-    public int Damage { get; }         // dégâts de base par tir
-    public double Range { get; }       // portée, en cases
+
+    public int Damage => _baseDamage + _baseDamage * (Level - 1) / 2;   // +50 % par niveau
+    public double Range => _baseRange + 0.5 * (Level - 1);
+
+    public int TotalSpent { get; private set; }
+
+    public bool CanUpgrade => Type is not null && Level < MaxLevel;
+    public int UpgradeCost => Type is null ? 0 : Type.Cost * Level;
+    public int SellValue => TotalSpent * 3 / 4;
     public double Cooldown { get; }    // secondes entre deux tirs
 
     // Multiplicateurs pour le godmode (1 = normal)
@@ -80,5 +93,9 @@ public class Tower
         double dy = enemy.Position.Y - Position.Row;
         return dx * dx + dy * dy;
     }
-
+    internal void Upgrade()
+    {
+        TotalSpent += UpgradeCost;
+        Level++;
+    }
 }

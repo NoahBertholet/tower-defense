@@ -203,4 +203,23 @@ public class Game
         tower.DamageMultiplier = DamageMultiplier;
         tower.FireRateMultiplier = FireRateMultiplier;
     }
+
+    public bool UpgradeTower(Tower tower)
+    {
+        if (!tower.CanUpgrade || Gold < tower.UpgradeCost)
+            return false;
+
+        Gold -= tower.UpgradeCost;
+        tower.Upgrade();
+        return true;
+    }
+
+    public bool SellTower(Tower tower)
+    {
+        if (tower.Type is null || !_towers.Remove(tower))
+            return false;
+
+        Gold += tower.SellValue;
+        return true;
+    }
 }
