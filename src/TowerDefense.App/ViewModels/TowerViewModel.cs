@@ -28,13 +28,8 @@ public partial class TowerViewModel : ViewModelBase
     // Le canon de la base n'a pas de type : on l'affiche à part
     public string Letter => Tower.Type?.Name[..1] ?? "B";
 
-    public IBrush Fill => Tower.Type?.Name switch
-    {
-        "Archer" => Brushes.DarkGreen,
-        "Frost" => Brushes.DeepSkyBlue,
-        "Mortier" => Brushes.OrangeRed,
-        _ => Brushes.Black          // canon de la base
-    };
+    // Couleur lue dans le type : rien à changer ici pour une nouvelle tour (canon de la base : noir)
+    public IBrush Fill => Tower.Type is null ? Brushes.Black : Brush.Parse(Tower.Type.Color);
 
     [ObservableProperty]
     private bool _isSelected;
