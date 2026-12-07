@@ -72,7 +72,7 @@ public class Tower
         target.TakeDamage(EffectiveDamage);
     }
 
-    public ITargetingStrategy Targeting { get; set; } = new FirstStrategy();
+    public ITargetingStrategy Targeting { get; set; } = TargetingStrategies.First;
 
     public double DistanceSquaredTo(Enemy enemy)
     {

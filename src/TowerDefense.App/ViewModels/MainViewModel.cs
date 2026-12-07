@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -11,6 +12,7 @@ using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
 using TowerDefense.Core.Towers;
 using TowerDefense.Core.Waves;
+using TowerDefense.Core.Towers.Targeting;
 
 namespace TowerDefense.App.ViewModels;
 
@@ -47,6 +49,11 @@ public partial class MainViewModel : ViewModelBase
     // La tour choisie dans la liste en haut à droite
     [ObservableProperty]
     private TowerStockViewModel? _selectedStock;
+
+    public IReadOnlyList<ITargetingStrategy> Strategies => TargetingStrategies.All;
+
+    [ObservableProperty]
+    private TowerViewModel? _selectedTower;
 
     public MainViewModel()
     {
@@ -94,13 +101,22 @@ public partial class MainViewModel : ViewModelBase
     // Appelée par la vue quand on clique sur une case
     public void OnCellClicked(CellViewModel cell)
     {
+        // Une tour est déjà sur cette case : on la sélectionne au lieu de construire
+        TowerViewModel? existing = Towers.FirstOrDefault(t => t.Tower.Position == cell.Position);
+        if (existing is not null)
+        {
+            SelectTower(existing);
+            return;
+        }
         if (SelectedStock is null) return;
         if (_game.State is GameState.Won or GameState.Lost) return;   // partie terminée
 
         Tower? tower = _game.BuildTower(cell.Position, SelectedStock.Type);
         if (tower is null) return;   // pas de stock, case occupée ou non constructible
 
-        Towers.Add(new TowerViewModel(tower));
+        var towerVm = new TowerViewModel(tower);
+        Towers.Add(towerVm);
+        SelectTower(towerVm);
         Gold = _game.Gold;
 
     }
@@ -157,5 +173,13 @@ public partial class MainViewModel : ViewModelBase
             _ when _game.IsBetweenWaves => $"Prochaine vague dans {Math.Ceiling(_game.TimeBeforeNextWave)} s",
             _ => ""
         };
+    }
+
+    private void SelectTower(TowerViewModel tower)
+    {
+        if (SelectedTower is not null)
+            SelectedTower.IsSelected = false;   // l'ancienne n'est plus en surbrillance
+        SelectedTower = tower;
+        tower.IsSelected = true;
     }
 }

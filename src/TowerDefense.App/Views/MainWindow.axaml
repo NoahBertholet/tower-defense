@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:TowerDefense.App.ViewModels"
+        xmlns:targeting="using:TowerDefense.Core.Towers.Targeting"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -31,6 +32,11 @@
             <Setter Property="BorderBrush" Value="White" />
             <Setter Property="BorderThickness" Value="2" />
         </Style>
+        <Style Selector="Border.tower.selected">
+            <Setter Property="BorderBrush" Value="Magenta" />
+            <Setter Property="BorderThickness" Value="4" />
+        </Style>
+
         <Style Selector="Border.tower.firing">
             <Setter Property="BorderBrush" Value="Yellow" />
             <Setter Property="BorderThickness" Value="4" />
@@ -114,7 +120,8 @@
                                 <Border Width="30" Height="30" CornerRadius="15"
                                         Background="{Binding Fill}"
                                         Classes="tower"
-                                        Classes.firing="{Binding IsFiring}">
+                                        Classes.firing="{Binding IsFiring}"
+                                        Classes.selected="{Binding IsSelected}">
                                     <TextBlock Text="{Binding Letter}" Foreground="White" FontWeight="Bold"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
@@ -156,9 +163,10 @@
             </Panel>
         </StackPanel>
 
-        <!-- Colonne de droite, en haut : les tours qu'il reste à bâtir -->
-        <Border Grid.Column="1" VerticalAlignment="Top" Margin="20,0,0,0" Padding="10"
-                Width="220" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
+        <!-- Colonne de droite : la boutique, puis la tour sélectionnée -->
+        <StackPanel Grid.Column="1" Spacing="10" Margin="20,0,0,0" VerticalAlignment="Top">
+        <!-- Les tours qu'on peut bâtir -->
+        <Border Padding="10" Width="220" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
             <StackPanel Spacing="8">
                 <TextBlock Text="Tours à bâtir" FontSize="16" FontWeight="Bold" />
                 <ListBox ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}">
@@ -178,5 +186,26 @@
                            TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
             </StackPanel>
         </Border>
+
+            <!-- Panneau de la tour sélectionnée (visible seulement si une tour est sélectionnée) -->
+            <Border Padding="10" Width="220" CornerRadius="6" BorderBrush="Magenta" BorderThickness="1"
+                    IsVisible="{Binding SelectedTower, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding SelectedTower.Name}" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Cible :" FontSize="12" />
+                    <ComboBox ItemsSource="{Binding Strategies}"
+                              SelectedItem="{Binding SelectedTower.Targeting}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="targeting:ITargetingStrategy">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="Clique sur une tour posée pour la sélectionner."
+                               TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </Grid>
 </Window>

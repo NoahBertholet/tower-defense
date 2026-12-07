@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TowerDefense.Core.Towers;
+using TowerDefense.Core.Towers.Targeting;
 
 namespace TowerDefense.App.ViewModels;
 
@@ -10,6 +11,21 @@ public partial class TowerViewModel : ViewModelBase
     private const double CellSize = EnemyViewModel.CellSize;
     private const double FlashDuration = 0.15;   // durée d'affichage du tir, en secondes
 
+    public string Name => Tower.Type?.Name ?? "Canon de la base";
+
+    // Lit et change la stratégie de la vraie tour (dans Core)
+    public ITargetingStrategy Targeting
+    {
+        get => Tower.Targeting;
+        set
+        {
+            Tower.Targeting = value;
+            OnPropertyChanged();
+        }
+    }
+
+    [ObservableProperty]
+    private bool _isSelected;
     public TowerViewModel(Tower tower)
     {
         Tower = tower;
