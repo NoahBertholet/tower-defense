@@ -26,6 +26,13 @@ public partial class TowerViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isSelected;
+
+    public string LevelText => Tower.Type is null ? "Canon de la base" : $"Niveau {Tower.Level} / {Tower.MaxLevel}";
+    public bool CanUpgrade => Tower.CanUpgrade;
+    public bool CanSell => Tower.Type is not null;
+    public string UpgradeText => $"Améliorer ({Tower.UpgradeCost} or)";
+    public string SellText => $"Vendre (+{Tower.SellValue} or)";
+
     public TowerViewModel(Tower tower)
     {
         Tower = tower;
@@ -66,5 +73,13 @@ public partial class TowerViewModel : ViewModelBase
             ShotEnd = new Point(target.X * CellSize + CellSize / 2 - Left,
                                 target.Y * CellSize + CellSize / 2 - Top);
         }
+    }
+
+    public void NotifyStatsChanged()
+    {
+        OnPropertyChanged(nameof(LevelText));
+        OnPropertyChanged(nameof(CanUpgrade));
+        OnPropertyChanged(nameof(UpgradeText));
+        OnPropertyChanged(nameof(SellText));
     }
 }

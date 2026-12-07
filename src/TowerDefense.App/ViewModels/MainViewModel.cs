@@ -98,6 +98,27 @@ public partial class MainViewModel : ViewModelBase
         RefreshStatus();
     }
 
+    [RelayCommand]
+    private void UpgradeSelected()
+    {
+        if (SelectedTower is null) return;
+        if (!_game.UpgradeTower(SelectedTower.Tower)) return;   // pas assez d'or ou niveau max
+
+        SelectedTower.NotifyStatsChanged();
+        Gold = _game.Gold;
+    }
+
+    [RelayCommand]
+    private void SellSelected()
+    {
+        if (SelectedTower is null) return;
+        if (!_game.SellTower(SelectedTower.Tower)) return;      // le canon ne se vend pas
+
+        Towers.Remove(SelectedTower);   // la tour disparaît de l'écran
+        SelectedTower = null;           // le panneau se cache
+        Gold = _game.Gold;
+    }
+
     // Appelée par la vue quand on clique sur une case
     public void OnCellClicked(CellViewModel cell)
     {
