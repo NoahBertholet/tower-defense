@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using TowerDefense.Core.Maps;
 
 namespace TowerDefense.Core.Enemies;
@@ -17,7 +16,8 @@ public class Enemy
 
     public void ApplySlow(double factor, double duration)
     {
-        _slowFactor = factor;
+        // Avec 50 % de résistance, un ralentissement à 0,5 devient 0,75
+        _slowFactor = 1 - (1 - factor) * (1 - SlowResistance);
         _slowTimer = Math.Max(_slowTimer, duration);
     }
     public Enemy(IReadOnlyList<GridPosition> path, double speed, int health,
@@ -44,6 +44,10 @@ public class Enemy
     public double AttackCooldown { get; }   // secondes entre deux coups
 
     public bool IsDead => Health <= 0;
+
+    // Résistances, lues dans le type (un ennemi sans type n'en a aucune)
+    public bool IsFlying => Type?.IsFlying ?? false;
+    public double SlowResistance => Type?.SlowResistance ?? 0.0;
 
     // Distance parcourue sur le chemin : sert aux tours pour viser l'ennemi le plus avancé
     public double Progress => _distance;

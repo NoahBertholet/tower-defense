@@ -11,10 +11,12 @@ public record Wave(IReadOnlyList<WaveGroup> Groups, int HealthPercent)
 {
     public int EnemyCount => Groups.Sum(g => g.Count);
 
-    // Les plus résistants apparaissent d'abord : ils ouvrent la marche
+    // Les ennemis au sol d'abord, les volants ensuite (sinon ils doubleraient toute la file),
+    // et dans chaque catégorie les plus résistants d'abord : ils ouvrent la marche
     public IEnumerable<EnemyType> SpawnOrder()
     {
-        foreach (WaveGroup group in Groups.OrderByDescending(g => g.Type.Health))
+        foreach (WaveGroup group in Groups.OrderBy(g => g.Type.IsFlying)          // au sol (false) avant volants (true)
+                                              .ThenByDescending(g => g.Type.Health))
             for (int i = 0; i < group.Count; i++)
                 yield return group.Type;
     }

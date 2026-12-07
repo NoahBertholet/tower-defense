@@ -41,7 +41,7 @@ public class BurningZone
         _damageBuffer -= damage;
 
         foreach (Enemy enemy in enemies)
-            if (!enemy.IsDead && Contains(enemy))
+            if (!enemy.IsDead && Contains(enemy) && !enemy.IsFlying)
                 enemy.TakeDamage(damage);
     }
 }

@@ -134,14 +134,18 @@ public class Game
         {
             if (!enemy.IsAtBase)
             {
-                // Pas de file sur la dernière case : tous peuvent y rejoindre la base et frapper
-                double limit = ahead is null || ahead.IsAtBase ? double.MaxValue : ahead.Progress - MinGap;
+                // Pas de file sur la dernière case : tous peuvent y rejoindre la base et frapper.
+                // Un volant passe au-dessus de la file : il n'est jamais limité.
+                double limit = enemy.IsFlying || ahead is null || ahead.IsAtBase
+                    ? double.MaxValue
+                    : ahead.Progress - MinGap;
                 enemy.Update(deltaSeconds, limit);                     // il avance
             }
             else if (enemy.TryAttack(deltaSeconds))
                 BaseHealth = Math.Max(0, BaseHealth - enemy.Damage);   // il frappe la base
 
-            ahead = enemy;
+            if (!enemy.IsFlying)
+                ahead = enemy;   // un volant ne bloque personne
         }
 
         foreach (Tower tower in _towers)
