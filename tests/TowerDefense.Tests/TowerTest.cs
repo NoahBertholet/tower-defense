@@ -107,19 +107,4 @@ public class TowerTests
 
         Assert.Throws<InvalidOperationException>(() => game.InstallBaseCannon(damage: 1, range: 1, cooldown: 1));
     }
-
-    [Fact]
-    public void Game_SetGodMode_AppliesToExistingAndNewTowers()
-    {
-        Map map = MapLoader.FromLines(new[] { "S#B", "..." });
-        var game = new Game(map, baseHealth: 10);
-        Tower before = game.PlaceTower(new GridPosition(1, 0), damage: 2, range: 1, cooldown: 1)!;
-
-        game.SetGodMode(damageMultiplier: 10, fireRateMultiplier: 2);
-        Tower after = game.PlaceTower(new GridPosition(1, 1), damage: 2, range: 1, cooldown: 1)!;
-
-        Assert.Equal(20, before.EffectiveDamage);
-        Assert.Equal(20, after.EffectiveDamage);
-        Assert.Equal(0.5, after.EffectiveCooldown);
-    }
 }

@@ -2,14 +2,14 @@ using TowerDefense.Core.Enemies;
 
 namespace TowerDefense.Core.Towers;
 
+// Zone de feu laissée au sol par le mortier
 public class BurningZone
 {
-    public const double Radius = 1.0;
+    public const double Radius = 1.0;           // en cases
+    public const double Duration = 3.0;         // secondes
     public const int DamagePerSecond = 15;
 
-    public const double Duration = 3.0;
-
-    private double _damageBuffer;
+    private double _damageBuffer;   // dégâts pas encore appliqués (fraction < 1)
 
     public BurningZone(Position center)
     {
@@ -18,9 +18,7 @@ public class BurningZone
     }
 
     public Position Center { get; }
-
     public double TimeLeft { get; private set; }
-
     public bool IsOver => TimeLeft <= 0;
 
     public bool Contains(Enemy enemy)
@@ -41,8 +39,7 @@ public class BurningZone
         _damageBuffer -= damage;
 
         foreach (Enemy enemy in enemies)
-            if (!enemy.IsDead && Contains(enemy) && !enemy.IsFlying)
+            if (!enemy.IsDead && !enemy.IsFlying && Contains(enemy))   // les volants passent au-dessus
                 enemy.TakeDamage(damage);
     }
 }
-

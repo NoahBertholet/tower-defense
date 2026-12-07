@@ -1,17 +1,17 @@
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TowerDefense.Core.Enemies;
-using Avalonia.Media;
 
 namespace TowerDefense.App.ViewModels;
 
 public partial class EnemyViewModel : ViewModelBase
 {
-    public const double CellSize = 40;   // taille d'une case à l'écran, en pixels      // diamètre du rond qui représente l'ennemi
+    public const double CellSize = 40;   // taille d'une case à l'écran, en pixels
 
     public EnemyViewModel(Enemy enemy)
     {
         Enemy = enemy;
-        Size = enemy.Type?.Name switch
+        Size = enemy.Type?.Name switch   // diamètre du rond qui représente l'ennemi
         {
             "Tank" => 30,
             "Drake" => 34,
@@ -20,6 +20,13 @@ public partial class EnemyViewModel : ViewModelBase
         };
         Refresh();
     }
+
+    // ───────────── Apparence ─────────────
+
+    public Enemy Enemy { get; }
+    public double Size { get; }
+
+    public string Letter => Enemy.Type?.Name[..1] ?? "?";
 
     public IBrush Fill => Enemy.Type?.Name switch
     {
@@ -30,11 +37,7 @@ public partial class EnemyViewModel : ViewModelBase
         _ => Brushes.Crimson
     };
 
-    public string Letter => Enemy.Type?.Name[..1] ?? "?";
-
-    public double Size { get; }
-
-    public Enemy Enemy { get; }
+    // ───────────── Mis à jour à chaque tick ─────────────
 
     [ObservableProperty]
     private double _left;

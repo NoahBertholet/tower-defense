@@ -1,9 +1,16 @@
-using System.Xml;
-
 namespace TowerDefense.Core.Maps;
 
 public static class MapLoader
 {
+    private static readonly Dictionary<char, CellType> Symbols = new()
+    {
+        ['S'] = CellType.Spawn,
+        ['B'] = CellType.Base,
+        ['#'] = CellType.Path,
+        ['.'] = CellType.Buildable,
+        ['X'] = CellType.Empty
+    };
+
     public static Map FromFile(string filePath) =>
         FromLines(File.ReadAllLines(filePath));
 
@@ -38,14 +45,6 @@ public static class MapLoader
         var path = BuildPath(cells, spawn.Value, basePosition.Value);
         return new Map(cells, spawn.Value, basePosition.Value, path);
     }
-    private static readonly Dictionary<char, CellType> Symbols = new()
-    {
-        ['S'] = CellType.Spawn,
-        ['B'] = CellType.Base,
-        ['#'] = CellType.Path,
-        ['.'] = CellType.Buildable,
-        ['X'] = CellType.Empty
-    };
 
     private static CellType ParseCell(char symbol)
     {
@@ -54,7 +53,6 @@ public static class MapLoader
 
         throw new FormatException($"Symbole inconnu dans la carte : '{symbol}'");
     }
-
 
     private static List<GridPosition> BuildPath(CellType[,] cells, GridPosition spawn, GridPosition basePosition)
     {

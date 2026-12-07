@@ -10,78 +10,30 @@ using CommunityToolkit.Mvvm.Input;
 using TowerDefense.Core;
 using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
-using TowerDefense.Core.Towers;
-using TowerDefense.Core.Waves;
-using TowerDefense.Core.Towers.Targeting;
 using TowerDefense.Core.Scores;
+using TowerDefense.Core.Towers;
+using TowerDefense.Core.Towers.Targeting;
+using TowerDefense.Core.Waves;
 
 namespace TowerDefense.App.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    // ───────────── Champs ─────────────
+
     private readonly Game _game;
+    private readonly HighScoreTable _highScores = new(new JsonHighScoreRepository(JsonHighScoreRepository.DefaultPath));
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch = new();
     private double _lastTime;
 
-    public int Columns { get; }
-    public ObservableCollection<CellViewModel> Cells { get; } = new();
-    public ObservableCollection<EnemyViewModel> Enemies { get; } = new();
-    public ObservableCollection<TowerViewModel> Towers { get; } = new();
-    public ObservableCollection<BurningZoneViewModel> BurningZones { get; } = new();
-    public ObservableCollection<TowerStockViewModel> Stock { get; } = new();
-
-    [ObservableProperty]
-    private int _baseHealth;
-
-    [ObservableProperty]
-    private int _gold;
-
-    // Vagues et état de la partie
-    [ObservableProperty]
-    private string _waveText = "";
-
-    [ObservableProperty]
-    private string _statusText = "";
-
-    [ObservableProperty]
-    private bool _canStart = true;
-
-    // La tour choisie dans la liste en haut à droite
-    [ObservableProperty]
-    private TowerStockViewModel? _selectedStock;
-
-    public IReadOnlyList<ITargetingStrategy> Strategies => TargetingStrategies.All;
-
-    [ObservableProperty]
-    private TowerViewModel? _selectedTower;
-
-    // Compteur affiché sur la case où les ennemis frappent la base
-    public double StopCellLeft { get; }
-    public double StopCellTop { get; }
-
-    [ObservableProperty]
-    private bool _hasEnemiesAtBase;
-
-    [ObservableProperty]
-    private string _enemiesAtBaseText = "";
-
-    public ObservableCollection<HighScoreViewModel> HighScores { get; } = new();
-    private readonly HighScoreTable _highScores = new(new JsonHighScoreRepository(JsonHighScoreRepository.DefaultPath));
-
-    [ObservableProperty]
-    private bool _isGameOver;
-
-    [ObservableProperty]
-    private bool _canSaveScore;
-
-    [ObservableProperty]
-    private string _playerName = "Joueur";
+    // ───────────── Constructeur ─────────────
 
     public MainViewModel()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Maps", "level1.txt");
-        Map map = MapLoader.FromFile(path);
+        // La carte
+        string mapPath = Path.Combine(AppContext.BaseDirectory, "Maps", "level1.txt");
+        Map map = MapLoader.FromFile(mapPath);
 
         Columns = map.Columns;
         for (int r = 0; r < map.Rows; r++)
@@ -91,15 +43,14 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(position, map.GetCell(position)));
             }
 
+        // La partie, avec ses vagues
         string wavesPath = Path.Combine(AppContext.BaseDirectory, "Maps", "waves.txt");
         _game = new Game(map, baseHealth: 20, startingGold: 100, waves: WaveLoader.FromFile(wavesPath));
-
 
         StopCellLeft = _game.StopCell.Column * EnemyViewModel.CellSize + 22;
         StopCellTop = _game.StopCell.Row * EnemyViewModel.CellSize + 22;
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
-
 
         // Le canon de la base
         Tower cannon = _game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
@@ -111,17 +62,82 @@ public partial class MainViewModel : ViewModelBase
         SelectedStock = Stock.FirstOrDefault();
 
         RefreshStatus();
-
-
         RefreshHighScores(null);
 
+        // La boucle de jeu : environ 60 images par seconde
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
         _stopwatch.Start();
         _timer.Start();
     }
 
-    // Bouton « Lancer le jeu » : [RelayCommand] génère la propriété StartGameCommand
+    // ───────────── Carte et éléments affichés ─────────────
+
+    public int Columns { get; }
+    public ObservableCollection<CellViewModel> Cells { get; } = new();
+    public ObservableCollection<EnemyViewModel> Enemies { get; } = new();
+    public ObservableCollection<TowerViewModel> Towers { get; } = new();
+    public ObservableCollection<BurningZoneViewModel> BurningZones { get; } = new();
+
+    // Compteur affiché sur la case où les ennemis frappent la base
+    public double StopCellLeft { get; }
+    public double StopCellTop { get; }
+
+    [ObservableProperty]
+    private bool _hasEnemiesAtBase;
+
+    [ObservableProperty]
+    private string _enemiesAtBaseText = "";
+
+    // ───────────── Infos de la partie ─────────────
+
+    [ObservableProperty]
+    private int _baseHealth;
+
+    [ObservableProperty]
+    private int _gold;
+
+    [ObservableProperty]
+    private string _waveText = "";
+
+    [ObservableProperty]
+    private string _statusText = "";
+
+    [ObservableProperty]
+    private bool _canStart = true;
+
+    // ───────────── Magasin ─────────────
+
+    public ObservableCollection<TowerStockViewModel> Stock { get; } = new();
+
+    // La tour choisie dans la liste en haut à droite
+    [ObservableProperty]
+    private TowerStockViewModel? _selectedStock;
+
+    // ───────────── Tour sélectionnée (panneau magenta) ─────────────
+
+    public IReadOnlyList<ITargetingStrategy> Strategies => TargetingStrategies.All;
+
+    [ObservableProperty]
+    private TowerViewModel? _selectedTower;
+
+    // ───────────── Fin de partie et scores ─────────────
+
+    public ObservableCollection<HighScoreViewModel> HighScores { get; } = new();
+
+    [ObservableProperty]
+    private bool _isGameOver;
+
+    [ObservableProperty]
+    private bool _canSaveScore;
+
+    [ObservableProperty]
+    private string _playerName = "Joueur";
+
+    // ───────────── Commandes (boutons) ─────────────
+    // [RelayCommand] génère la propriété XxxCommand utilisée dans le XAML
+
+    // Bouton « Lancer le jeu »
     [RelayCommand]
     private void StartGame()
     {
@@ -150,7 +166,23 @@ public partial class MainViewModel : ViewModelBase
         Gold = _game.Gold;
     }
 
-    // Appelée par la vue quand on clique sur une case
+    // Bouton « Enregistrer » : une seule fois par partie
+    [RelayCommand]
+    private void SaveScore()
+    {
+        if (!CanSaveScore) return;
+
+        string name = string.IsNullOrWhiteSpace(PlayerName) ? "Joueur" : PlayerName.Trim();
+        HighScore score = _game.CreateHighScore(name);
+        _highScores.Add(score);
+
+        CanSaveScore = false;
+        RefreshHighScores(score);
+    }
+
+    // ───────────── Appelée par la vue ─────────────
+
+    // Clic sur une case
     public void OnCellClicked(CellViewModel cell)
     {
         // Une tour est déjà sur cette case : on la sélectionne au lieu de construire
@@ -160,18 +192,19 @@ public partial class MainViewModel : ViewModelBase
             SelectTower(existing);
             return;
         }
-        if (SelectedStock is null) return;
-        if (_game.IsOver) return;   // partie terminée
+
+        if (SelectedStock is null || _game.IsOver) return;
 
         Tower? tower = _game.BuildTower(cell.Position, SelectedStock.Type);
-        if (tower is null) return;   // pas de stock, case occupée ou non constructible
+        if (tower is null) return;   // pas assez d'or, case occupée ou non constructible
 
         var towerVm = new TowerViewModel(tower);
         Towers.Add(towerVm);
         SelectTower(towerVm);
         Gold = _game.Gold;
-
     }
+
+    // ───────────── Boucle de jeu ─────────────
 
     private void OnTick(object? sender, EventArgs e)
     {
@@ -182,6 +215,28 @@ public partial class MainViewModel : ViewModelBase
         _game.Update(delta);   // toute la logique reste dans Core
 
         // Synchroniser les ViewModels avec le modèle
+        SyncEnemies();
+        foreach (TowerViewModel tower in Towers)
+            tower.Refresh();              // affiche ou cache le trait de tir
+        SyncBurningZones();
+
+        int atBase = _game.EnemiesAtBase;
+        HasEnemiesAtBase = atBase > 0;
+        EnemiesAtBaseText = $"×{atBase}";
+        BaseHealth = _game.BaseHealth;
+        Gold = _game.Gold;
+
+        // La partie vient de se terminer : on affiche le panneau des scores
+        if (_game.IsOver && !IsGameOver)
+        {
+            IsGameOver = true;
+            CanSaveScore = true;
+        }
+        RefreshStatus();
+    }
+
+    private void SyncEnemies()
+    {
         for (int i = Enemies.Count - 1; i >= 0; i--)
         {
             if (!_game.Enemies.Contains(Enemies[i].Enemy))
@@ -193,32 +248,22 @@ public partial class MainViewModel : ViewModelBase
         foreach (Enemy enemy in _game.Enemies)
             if (!Enemies.Any(vm => vm.Enemy == enemy))
                 Enemies.Add(new EnemyViewModel(enemy));   // nouvel ennemi
+    }
 
-        foreach (TowerViewModel tower in Towers)
-            tower.Refresh();              // affiche ou cache le trait de tir
-
-        // Zones de feu : on retire celles qui sont finies, on ajoute les nouvelles
+    // Zones de feu : on retire celles qui sont finies, on ajoute les nouvelles
+    private void SyncBurningZones()
+    {
         var zones = _game.BurningZones.ToList();
         for (int i = BurningZones.Count - 1; i >= 0; i--)
             if (!zones.Contains(BurningZones[i].Zone))
                 BurningZones.RemoveAt(i);
+
         foreach (BurningZone zone in zones)
             if (!BurningZones.Any(vm => vm.Zone == zone))
                 BurningZones.Add(new BurningZoneViewModel(zone));
-
-        int atBase = _game.EnemiesAtBase;
-        HasEnemiesAtBase = atBase > 0;
-        EnemiesAtBaseText = $"×{atBase}";
-        BaseHealth = _game.BaseHealth;
-        Gold = _game.Gold;
-        // La partie vient de se terminer : on affiche le panneau des scores
-        if (_game.IsOver && !IsGameOver)
-        {
-            IsGameOver = true;
-            CanSaveScore = true;
-        }
-        RefreshStatus();
     }
+
+    // ───────────── Méthodes privées ─────────────
 
     // Textes affichés au-dessus de la carte
     private void RefreshStatus()
@@ -234,20 +279,6 @@ public partial class MainViewModel : ViewModelBase
             _ when _game.IsBetweenWaves => $"Prochaine vague dans {Math.Ceiling(_game.TimeBeforeNextWave)} s",
             _ => ""
         };
-    }
-
-    // Bouton « Enregistrer » : une seule fois par partie
-    [RelayCommand]
-    private void SaveScore()
-    {
-        if (!CanSaveScore) return;
-
-        string name = string.IsNullOrWhiteSpace(PlayerName) ? "Joueur" : PlayerName.Trim();
-        HighScore score = _game.CreateHighScore(name);
-        _highScores.Add(score);
-
-        CanSaveScore = false;
-        RefreshHighScores(score);
     }
 
     private void RefreshHighScores(HighScore? highlight)
