@@ -8,24 +8,33 @@ namespace TowerDefense.Tests;
 public class WaveTests
 {
     // Petite carte sans tour : S -> # -> # -> B
+    // Une vague d'un seul Warrior à 100 % de PV
+    private static Wave OneWarrior() => new(new[] { new WaveGroup(EnemyType.Warrior, 1) }, 100);
+
     private static Game NewGame(int baseHealth, params Wave[] waves) =>
         new Game(MapLoader.FromLines(new[] { "S##B" }), baseHealth, startingGold: 0, waves: waves);
 
     [Fact]
-    public void SpawnOrder_MixesTypes()
+    public void SpawnOrder_StrongestFirst()
     {
-        var wave = new Wave(Warriors: 2, Archers: 1, Tanks: 1, Drakes: 0, HealthPercent: 100);
+        var wave = new Wave(new[]
+        {
+            new WaveGroup(EnemyType.Warrior, 2),
+            new WaveGroup(EnemyType.Archer, 1),
+            new WaveGroup(EnemyType.Tank, 1),
+        }, HealthPercent: 100);
 
         var order = wave.SpawnOrder().ToList();
 
-        Assert.Equal(new[] { EnemyType.Warrior, EnemyType.Archer, EnemyType.Tank, EnemyType.Warrior }, order);
+        // Tank (250 PV), puis Warrior (60), puis Archer (40)
+        Assert.Equal(new[] { EnemyType.Tank, EnemyType.Warrior, EnemyType.Warrior, EnemyType.Archer }, order);
         Assert.Equal(4, wave.EnemyCount);
     }
 
     [Fact]
     public void NothingSpawns_BeforeStart()
     {
-        Game game = NewGame(10, new Wave(1, 0, 0, 0, 100));
+        Game game = NewGame(10, OneWarrior());
 
         game.Update(5);
 
@@ -36,7 +45,7 @@ public class WaveTests
     [Fact]
     public void Start_SpawnsFirstEnemyImmediately()
     {
-        Game game = NewGame(10, new Wave(1, 0, 0, 0, 100));
+        Game game = NewGame(10, OneWarrior());
 
         game.Start();
         game.Update(0.01);
@@ -49,7 +58,7 @@ public class WaveTests
     [Fact]
     public void ClearedWave_GivesBonus_ThenPause_ThenNextWave()
     {
-        Game game = NewGame(10, new Wave(1, 0, 0, 0, 100), new Wave(1, 0, 0, 0, 100));
+        Game game = NewGame(10, OneWarrior(), OneWarrior());
         game.Start();
         game.Update(0.01);                       // le Warrior apparaît
 
@@ -70,7 +79,7 @@ public class WaveTests
     [Fact]
     public void LastWaveCleared_GameIsWon()
     {
-        Game game = NewGame(10, new Wave(1, 0, 0, 0, 100));
+        Game game = NewGame(10, OneWarrior());
         game.Start();
         game.Update(0.01);
 
@@ -84,7 +93,7 @@ public class WaveTests
     [Fact]
     public void BaseDestroyed_GameIsLost()
     {
-        Game game = NewGame(1, new Wave(1, 0, 0, 0, 100));
+        Game game = NewGame(1, OneWarrior());
         game.Start();
 
         // Le Warrior avance jusqu'à la base puis la frappe (1 PV de dégât)

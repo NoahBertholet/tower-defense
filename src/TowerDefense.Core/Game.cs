@@ -15,6 +15,7 @@ public class Game
     public const double PauseBetweenWaves = 15.0;   // secondes entre la fin d'une vague et la suivante
     public const int WaveBonus = 20;                // or gagné à la fin de chaque vague
 
+    public const double MinGap = 0.5;               // écart minimum entre deux ennemis, en cases
     private readonly IReadOnlyList<Wave> _waves;
     private readonly Queue<EnemyType> _toSpawn = new();   // ennemis de la vague pas encore apparus
     private double _spawnTimer;
@@ -38,6 +39,10 @@ public class Game
 
     // Toutes les zones de feu en cours (pour l'affichage)
     public IEnumerable<BurningZone> BurningZones => _towers.OfType<MortarTower>().SelectMany(m => m.Zones);
+
+    // La case où les ennemis s'arrêtent pour frapper la base (avant-dernière case du chemin)
+    public GridPosition StopCell => Map.Path[Math.Max(0, Map.Path.Count - 2)];
+    public int EnemiesAtBase => _enemies.Count(e => e.IsAtBase);
     public Tower? BaseCannon { get; private set; }
 
     public GameState State { get; private set; } = GameState.NotStarted;
@@ -123,12 +128,20 @@ public class Game
         if (State == GameState.Playing)
             UpdateWaves(deltaSeconds);
 
-        foreach (Enemy enemy in _enemies)
+        // Du plus avancé au moins avancé : chacun reste derrière celui qui le précède
+        Enemy? ahead = null;
+        foreach (Enemy enemy in _enemies.OrderByDescending(e => e.Progress).ToList())
         {
             if (!enemy.IsAtBase)
-                enemy.Update(deltaSeconds);                            // il avance
+            {
+                // Pas de file sur la dernière case : tous peuvent y rejoindre la base et frapper
+                double limit = ahead is null || ahead.IsAtBase ? double.MaxValue : ahead.Progress - MinGap;
+                enemy.Update(deltaSeconds, limit);                     // il avance
+            }
             else if (enemy.TryAttack(deltaSeconds))
                 BaseHealth = Math.Max(0, BaseHealth - enemy.Damage);   // il frappe la base
+
+            ahead = enemy;
         }
 
         foreach (Tower tower in _towers)

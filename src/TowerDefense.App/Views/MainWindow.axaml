@@ -160,6 +160,16 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Couche 4 : nombre d'ennemis qui frappent la base -->
+                <Canvas IsHitTestVisible="False">
+                    <Border Canvas.Left="{Binding StopCellLeft}" Canvas.Top="{Binding StopCellTop}"
+                            IsVisible="{Binding HasEnemiesAtBase}"
+                            Background="Black" CornerRadius="4" Padding="4,1">
+                        <TextBlock Text="{Binding EnemiesAtBaseText}"
+                                   Foreground="White" FontWeight="Bold" FontSize="12" />
+                    </Border>
+                </Canvas>
             </Panel>
         </StackPanel>
 

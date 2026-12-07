@@ -52,11 +52,14 @@ public class Enemy
     private int StopIndex => Math.Max(0, _path.Count - 2);
     public bool IsAtBase => _distance >= StopIndex;
 
-    public void Update(double deltaSeconds)
+    // maxDistance : l'ennemi ne peut pas aller plus loin (il est bloqué par celui de devant)
+    public void Update(double deltaSeconds, double maxDistance = double.MaxValue)
     {
         _slowTimer = Math.Max(0, _slowTimer - deltaSeconds);
         if (IsAtBase) return;
-        _distance = Math.Min(_distance + CurrentSpeed * deltaSeconds, StopIndex);
+
+        double next = Math.Min(_distance + CurrentSpeed * deltaSeconds, StopIndex);
+        _distance = Math.Max(_distance, Math.Min(next, maxDistance));   // jamais en arrière
     }
 
     // Renvoie true quand l'ennemi frappe la base (une fois par cooldown)

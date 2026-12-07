@@ -55,6 +55,16 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private TowerViewModel? _selectedTower;
 
+    // Compteur affiché sur la case où les ennemis frappent la base
+    public double StopCellLeft { get; }
+    public double StopCellTop { get; }
+
+    [ObservableProperty]
+    private bool _hasEnemiesAtBase;
+
+    [ObservableProperty]
+    private string _enemiesAtBaseText = "";
+
     public MainViewModel()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "Maps", "level1.txt");
@@ -68,7 +78,12 @@ public partial class MainViewModel : ViewModelBase
                 Cells.Add(new CellViewModel(position, map.GetCell(position)));
             }
 
-        _game = new Game(map, baseHealth: 20, startingGold: 100, waves: Wave.All);
+        string wavesPath = Path.Combine(AppContext.BaseDirectory, "Maps", "waves.txt");
+        _game = new Game(map, baseHealth: 20, startingGold: 100, waves: WaveLoader.FromFile(wavesPath));
+
+
+        StopCellLeft = _game.StopCell.Column * EnemyViewModel.CellSize + 22;
+        StopCellTop = _game.StopCell.Row * EnemyViewModel.CellSize + 22;
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
 
@@ -175,6 +190,9 @@ public partial class MainViewModel : ViewModelBase
             if (!BurningZones.Any(vm => vm.Zone == zone))
                 BurningZones.Add(new BurningZoneViewModel(zone));
 
+        int atBase = _game.EnemiesAtBase;
+        HasEnemiesAtBase = atBase > 0;
+        EnemiesAtBaseText = $"×{atBase}";
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
         RefreshStatus();
@@ -189,7 +207,7 @@ public partial class MainViewModel : ViewModelBase
         StatusText = _game.State switch
         {
             GameState.NotStarted => "Pose tes tours, puis lance le jeu.",
-            GameState.Won => "Victoire ! Les 10 vagues sont repoussées.",
+            GameState.Won => $"Victoire ! Les {_game.WaveCount} vagues sont repoussées.",
             GameState.Lost => "Défaite : la base est détruite.",
             _ when _game.IsBetweenWaves => $"Prochaine vague dans {Math.Ceiling(_game.TimeBeforeNextWave)} s",
             _ => ""
