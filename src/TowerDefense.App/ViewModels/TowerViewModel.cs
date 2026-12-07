@@ -39,6 +39,10 @@ public partial class TowerViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isSelected;
 
+    // La tour est dans une zone de godmode
+    [ObservableProperty]
+    private bool _isBoosted;
+
     // ───────────── Trait de tir ─────────────
 
     [ObservableProperty]
@@ -74,6 +78,8 @@ public partial class TowerViewModel : ViewModelBase
     // Appelée à chaque tick, après game.Update(...)
     public void Refresh()
     {
+        IsBoosted = Tower.DamageMultiplier > 1;
+
         IsFiring = Tower.LastTarget is not null && Tower.TimeSinceLastShot < FlashDuration;
         if (IsFiring)
         {

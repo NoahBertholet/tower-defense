@@ -14,6 +14,7 @@ using TowerDefense.Core.Scores;
 using TowerDefense.Core.Towers;
 using TowerDefense.Core.Towers.Targeting;
 using TowerDefense.Core.Waves;
+using TowerDefense.Core.Powers;
 
 namespace TowerDefense.App.ViewModels;
 
@@ -63,6 +64,8 @@ public partial class MainViewModel : ViewModelBase
 
         RefreshStatus();
         RefreshHighScores(null);
+        RefreshGodMode();
+
 
         // La boucle de jeu : environ 60 images par seconde
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
@@ -120,6 +123,40 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private TowerViewModel? _selectedTower;
+
+    // ───────────── Godmode ─────────────
+
+    // Diamètre du cercle en pixels : 2 × 2,5 cases × 40 px = 200 px
+    public double GodModeSize => 2 * GodModeZone.Radius * EnemyViewModel.CellSize;
+
+    [ObservableProperty]
+    private bool _canUseGodMode;
+
+    [ObservableProperty]
+    private string _godModeText = "Godmode";
+
+    // Visée : le cercle suit la souris jusqu'au clic
+    [ObservableProperty]
+    private bool _isAimingGodMode;
+
+    [ObservableProperty]
+    private bool _isAimVisible;
+
+    [ObservableProperty]
+    private double _aimLeft;
+
+    [ObservableProperty]
+    private double _aimTop;
+
+    // Zone active, posée sur la carte
+    [ObservableProperty]
+    private bool _hasGodModeZone;
+
+    [ObservableProperty]
+    private double _godModeLeft;
+
+    [ObservableProperty]
+    private double _godModeTop;
 
     // ───────────── Fin de partie et scores ─────────────
 
@@ -180,6 +217,17 @@ public partial class MainViewModel : ViewModelBase
         RefreshHighScores(score);
     }
 
+    // Bouton « Godmode »
+    [RelayCommand]
+    private void ToggleGodMode()
+    {
+        if (!_game.CanUseGodMode) return;
+
+        IsAimingGodMode = !IsAimingGodMode;
+        IsAimVisible = false;   // le cercle apparaît au prochain mouvement de souris
+        RefreshGodMode();
+    }
+
     // ───────────── Appelée par la vue ─────────────
 
     // Clic sur une case
@@ -202,6 +250,36 @@ public partial class MainViewModel : ViewModelBase
         Towers.Add(towerVm);
         SelectTower(towerVm);
         Gold = _game.Gold;
+    }
+
+    // La souris bouge sur la carte (x, y en pixels depuis le coin haut-gauche)
+    public void OnMapPointerMoved(double x, double y)
+    {
+        IsAimVisible = IsAimingGodMode;
+        AimLeft = x - GodModeSize / 2;   // on centre le cercle sur la souris
+        AimTop = y - GodModeSize / 2;
+    }
+
+    public void OnMapPointerExited()
+    {
+        IsAimVisible = false;
+    }
+
+    // Clic sur la carte. Renvoie true si le clic a servi à poser la zone
+    // (dans ce cas, on ne construit rien et on ne sélectionne rien).
+    public bool TryPlaceGodMode(double x, double y)
+    {
+        if (!IsAimingGodMode) return false;
+
+        // Pixels -> cases. Le centre de la case (0, 0) est à 20 px, d'où le - 0.5
+        var center = new Position(x / EnemyViewModel.CellSize - 0.5,
+                                  y / EnemyViewModel.CellSize - 0.5);
+        _game.ActivateGodMode(center);
+
+        IsAimingGodMode = false;
+        IsAimVisible = false;
+        RefreshGodMode();
+        return true;
     }
 
     // ───────────── Boucle de jeu ─────────────
@@ -233,6 +311,7 @@ public partial class MainViewModel : ViewModelBase
             CanSaveScore = true;
         }
         RefreshStatus();
+        RefreshGodMode();
     }
 
     private void SyncEnemies()
@@ -297,5 +376,29 @@ public partial class MainViewModel : ViewModelBase
             SelectedTower.IsSelected = false;   // l'ancienne n'est plus en surbrillance
         SelectedTower = tower;
         tower.IsSelected = true;
+    }
+
+    private void RefreshGodMode()
+    {
+        CanUseGodMode = _game.CanUseGodMode;
+        if (!CanUseGodMode)
+        {
+            IsAimingGodMode = false;   // ex. : la partie vient de se terminer
+            IsAimVisible = false;
+        }
+
+        GodModeZone? zone = _game.GodMode;
+        HasGodModeZone = zone is not null;
+        if (zone is not null)
+        {
+            // Cases -> pixels : l'inverse de TryPlaceGodMode
+            GodModeLeft = (zone.Center.X + 0.5) * EnemyViewModel.CellSize - GodModeSize / 2;
+            GodModeTop = (zone.Center.Y + 0.5) * EnemyViewModel.CellSize - GodModeSize / 2;
+        }
+
+        GodModeText = zone is not null ? $"Godmode actif : {Math.Ceiling(zone.TimeLeft)} s"
+            : _game.GodModeCooldownLeft > 0 ? $"Godmode dans {Math.Ceiling(_game.GodModeCooldownLeft)} s"
+            : IsAimingGodMode ? "Clique sur la carte"
+            : "Godmode";
     }
 }

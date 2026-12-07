@@ -44,6 +44,10 @@
             <Setter Property="BorderBrush" Value="Yellow" />
             <Setter Property="BorderThickness" Value="4" />
         </Style>
+        <!-- Une tour dans la zone de godmode : halo doré -->
+        <Style Selector="Border.tower.boosted">
+            <Setter Property="BoxShadow" Value="0 0 12 5 Gold" />
+        </Style>
     </Window.Styles>
 
     <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -54,13 +58,16 @@
             <StackPanel Orientation="Horizontal" Spacing="20">
                 <Button Content="Lancer le jeu" Command="{Binding StartGameCommand}"
                         IsEnabled="{Binding CanStart}" FontSize="16" />
+                <Button Content="{Binding GodModeText}" Command="{Binding ToggleGodModeCommand}"
+                        IsEnabled="{Binding CanUseGodMode}" FontSize="16"
+                        Background="Gold" Foreground="Black" />
                 <TextBlock Text="{Binding WaveText}" FontSize="18" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="Bold" Foreground="Orange" />
 
-            <Panel>
+            <Panel x:Name="MapPanel" PointerMoved="OnMapPointerMoved" PointerExited="OnMapPointerExited">
                 <!-- Couche 1 : la grille (cliquable) -->
                 <ItemsControl ItemsSource="{Binding Cells}">
                     <ItemsControl.ItemsPanel>
@@ -100,6 +107,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- Couche 1c : la zone de godmode active, sous les tours -->
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse Canvas.Left="{Binding GodModeLeft}" Canvas.Top="{Binding GodModeTop}"
+                             Width="{Binding GodModeSize}" Height="{Binding GodModeSize}"
+                             IsVisible="{Binding HasGodModeZone}"
+                             Fill="#40FFD700" Stroke="Gold" StrokeThickness="2" />
+                </Canvas>
+
                 <!-- Couche 2 : les tours (ne bloquent pas les clics) -->
                 <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
                     <ItemsControl.ItemsPanel>
@@ -124,7 +139,8 @@
                                         Background="{Binding Fill}"
                                         Classes="tower"
                                         Classes.firing="{Binding IsFiring}"
-                                        Classes.selected="{Binding IsSelected}">
+                                        Classes.selected="{Binding IsSelected}"
+                                        Classes.boosted="{Binding IsBoosted}">
                                     <TextBlock Text="{Binding Letter}" Foreground="White" FontWeight="Bold"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
@@ -172,6 +188,14 @@
                         <TextBlock Text="{Binding EnemiesAtBaseText}"
                                    Foreground="White" FontWeight="Bold" FontSize="12" />
                     </Border>
+                </Canvas>
+
+                <!-- Couche 5 : le cercle de visée du godmode, qui suit la souris -->
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse Canvas.Left="{Binding AimLeft}" Canvas.Top="{Binding AimTop}"
+                             Width="{Binding GodModeSize}" Height="{Binding GodModeSize}"
+                             IsVisible="{Binding IsAimVisible}"
+                             Fill="#20FFD700" Stroke="Gold" StrokeThickness="3" StrokeDashArray="4,3" />
                 </Canvas>
             </Panel>
         </StackPanel>
