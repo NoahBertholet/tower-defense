@@ -46,7 +46,7 @@ public class Tower
         return DistanceSquaredTo(enemy) <= Range * Range;
     }
 
-    // Tire sur l'ennemi le plus avancé à portée si le cooldown est écoulé.
+    // Tire sur l'ennemi selon sa stratégie si le cooldown est écoulé.
     // Renvoie l'ennemi touché, ou null si la tour n'a pas tiré.
     public virtual Enemy? Update(double deltaSeconds, IEnumerable<Enemy> enemies)
     {
