@@ -37,6 +37,9 @@
             <Setter Property="BorderThickness" Value="4" />
         </Style>
 
+        <Style Selector="Border.score.new">
+            <Setter Property="Background" Value="#55FFD700" />
+        </Style>
         <Style Selector="Border.tower.firing">
             <Setter Property="BorderBrush" Value="Yellow" />
             <Setter Property="BorderThickness" Value="4" />
@@ -223,6 +226,44 @@
                             HorizontalAlignment="Stretch" />
                     <TextBlock Text="Clique sur une tour posée pour la sélectionner."
                                TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+                </StackPanel>
+            </Border>
+
+            <!-- Fin de partie : enregistrer son score et voir le top 10 -->
+            <Border Padding="10" Width="320" CornerRadius="6" BorderBrush="Gold" BorderThickness="2"
+                    IsVisible="{Binding IsGameOver}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Fin de partie" FontSize="16" FontWeight="Bold" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanSaveScore}">
+                        <TextBox Text="{Binding PlayerName}" Width="160" Watermark="Ton nom" />
+                        <Button Content="Enregistrer" Command="{Binding SaveScoreCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="Meilleurs scores" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="26,*,52,44,52,44" Opacity="0.7">
+                        <TextBlock Grid.Column="0" Text="#" />
+                        <TextBlock Grid.Column="1" Text="Nom" />
+                        <TextBlock Grid.Column="2" Text="Vagues" />
+                        <TextBlock Grid.Column="3" Text="Tués" />
+                        <TextBlock Grid.Column="4" Text="Temps" />
+                        <TextBlock Grid.Column="5" Text="Or" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding HighScores}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HighScoreViewModel">
+                                <Border Classes="score" Classes.new="{Binding IsNew}" CornerRadius="3">
+                                    <Grid ColumnDefinitions="26,*,52,44,52,44">
+                                        <TextBlock Grid.Column="0" Text="{Binding Rank}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding WavesWon}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Kills}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding TimeText}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding GoldSpent}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -13,6 +13,7 @@ using TowerDefense.Core.Maps;
 using TowerDefense.Core.Towers;
 using TowerDefense.Core.Waves;
 using TowerDefense.Core.Towers.Targeting;
+using TowerDefense.Core.Scores;
 
 namespace TowerDefense.App.ViewModels;
 
@@ -65,6 +66,18 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _enemiesAtBaseText = "";
 
+    public ObservableCollection<HighScoreViewModel> HighScores { get; } = new();
+    private readonly HighScoreTable _highScores = new(new JsonHighScoreRepository(JsonHighScoreRepository.DefaultPath));
+
+    [ObservableProperty]
+    private bool _isGameOver;
+
+    [ObservableProperty]
+    private bool _canSaveScore;
+
+    [ObservableProperty]
+    private string _playerName = "Joueur";
+
     public MainViewModel()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "Maps", "level1.txt");
@@ -98,6 +111,9 @@ public partial class MainViewModel : ViewModelBase
         SelectedStock = Stock.FirstOrDefault();
 
         RefreshStatus();
+
+
+        RefreshHighScores(null);
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTick;
@@ -145,7 +161,7 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
         if (SelectedStock is null) return;
-        if (_game.State is GameState.Won or GameState.Lost) return;   // partie terminée
+        if (_game.IsOver) return;   // partie terminée
 
         Tower? tower = _game.BuildTower(cell.Position, SelectedStock.Type);
         if (tower is null) return;   // pas de stock, case occupée ou non constructible
@@ -195,6 +211,12 @@ public partial class MainViewModel : ViewModelBase
         EnemiesAtBaseText = $"×{atBase}";
         BaseHealth = _game.BaseHealth;
         Gold = _game.Gold;
+        // La partie vient de se terminer : on affiche le panneau des scores
+        if (_game.IsOver && !IsGameOver)
+        {
+            IsGameOver = true;
+            CanSaveScore = true;
+        }
         RefreshStatus();
     }
 
@@ -212,6 +234,30 @@ public partial class MainViewModel : ViewModelBase
             _ when _game.IsBetweenWaves => $"Prochaine vague dans {Math.Ceiling(_game.TimeBeforeNextWave)} s",
             _ => ""
         };
+    }
+
+    // Bouton « Enregistrer » : une seule fois par partie
+    [RelayCommand]
+    private void SaveScore()
+    {
+        if (!CanSaveScore) return;
+
+        string name = string.IsNullOrWhiteSpace(PlayerName) ? "Joueur" : PlayerName.Trim();
+        HighScore score = _game.CreateHighScore(name);
+        _highScores.Add(score);
+
+        CanSaveScore = false;
+        RefreshHighScores(score);
+    }
+
+    private void RefreshHighScores(HighScore? highlight)
+    {
+        HighScores.Clear();
+        for (int i = 0; i < _highScores.Scores.Count; i++)
+        {
+            HighScore score = _highScores.Scores[i];
+            HighScores.Add(new HighScoreViewModel(i + 1, score, score == highlight));
+        }
     }
 
     private void SelectTower(TowerViewModel tower)

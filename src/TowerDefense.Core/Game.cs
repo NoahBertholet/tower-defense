@@ -2,6 +2,7 @@ using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
 using TowerDefense.Core.Towers;
 using TowerDefense.Core.Waves;
+using TowerDefense.Core.Scores;
 
 namespace TowerDefense.Core;
 
@@ -34,6 +35,15 @@ public class Game
     public int BaseHealth { get; private set; }
 
     public int Gold { get; private set; }
+
+    // Statistiques de la partie (pour les meilleurs scores)
+    public int WavesWon { get; private set; }
+    public int Kills { get; private set; }
+    public double TimeAlive { get; private set; }   // secondes de jeu depuis « Lancer le jeu »
+    public int GoldSpent { get; private set; }      // achats + améliorations − reventes
+
+    public bool IsOver => State is GameState.Won or GameState.Lost;
+
     public IReadOnlyList<Enemy> Enemies => _enemies;
     public IReadOnlyList<Tower> Towers => _towers;
 
@@ -85,11 +95,13 @@ public class Game
     // Bâtit une tour : la case doit être libre et constructible
     public Tower? BuildTower(GridPosition position, TowerType type)
     {
+        if (IsOver) return null;   // partie finie : plus rien ne bouge
         if (Gold < type.Cost || !CanPlaceTower(position)) return null;
 
         Tower tower = type.Build(position);
         AddTower(tower);
         Gold -= type.Cost;
+        GoldSpent += type.Cost;
         return tower;
     }
 
@@ -126,7 +138,10 @@ public class Game
         if (State is GameState.Won or GameState.Lost) return;   // partie terminée : tout est figé
 
         if (State == GameState.Playing)
+        {
+            TimeAlive += deltaSeconds;
             UpdateWaves(deltaSeconds);
+        }
 
         // Du plus avancé au moins avancé : chacun reste derrière celui qui le précède
         Enemy? ahead = null;
@@ -151,7 +166,9 @@ public class Game
         foreach (Tower tower in _towers)
             tower.Update(deltaSeconds, _enemies);                      // les tours tirent
 
-        Gold += _enemies.Where(e => e.IsDead).Sum(e => e.Reward);
+        var dead = _enemies.Where(e => e.IsDead).ToList();
+        Kills += dead.Count;
+        Gold += dead.Sum(e => e.Reward);
         // Seuls les ennemis morts disparaissent
         _enemies.RemoveAll(e => e.IsDead);
 
@@ -196,6 +213,7 @@ public class Game
         {
             _waveCleared = true;
             Gold += WaveBonus;
+            WavesWon++;
 
             if (WaveNumber >= _waves.Count)
                 State = GameState.Won;
@@ -223,20 +241,28 @@ public class Game
 
     public bool UpgradeTower(Tower tower)
     {
+        if (IsOver) return false;
         if (!tower.CanUpgrade || Gold < tower.UpgradeCost)
             return false;
 
         Gold -= tower.UpgradeCost;
+        GoldSpent += tower.UpgradeCost;   // AVANT Upgrade() : après, le prix est celui du niveau suivant
         tower.Upgrade();
         return true;
     }
 
     public bool SellTower(Tower tower)
     {
+        if (IsOver) return false;   // pas de revente après la fin (sinon on triche sur l'or dépensé)
         if (tower.Type is null || !_towers.Remove(tower))
             return false;
 
         Gold += tower.SellValue;
+        GoldSpent -= tower.SellValue;
         return true;
     }
+
+    // La ligne de tableau correspondant à cette partie
+    public HighScore CreateHighScore(string playerName) =>
+        new(playerName, WavesWon, Kills, (int)TimeAlive, GoldSpent, State == GameState.Won, DateTime.Now);
 }
