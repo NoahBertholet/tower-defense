@@ -235,7 +235,7 @@
                 <StackPanel Spacing="8">
                     <TextBlock Text="Fin de partie" FontSize="16" FontWeight="Bold" />
                     <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanSaveScore}">
-                        <TextBox Text="{Binding PlayerName}" Width="160" Watermark="Ton nom" />
+                        <TextBox Text="{Binding PlayerName}" Width="160" PlaceholderText="Ton nom" />
                         <Button Content="Enregistrer" Command="{Binding SaveScoreCommand}" />
                     </StackPanel>
 
