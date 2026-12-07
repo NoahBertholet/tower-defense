@@ -1,5 +1,6 @@
 using TowerDefense.Core.Enemies;
 using TowerDefense.Core.Maps;
+using TowerDefense.Core.Towers.Targeting;
 
 namespace TowerDefense.Core.Towers;
 
@@ -42,10 +43,7 @@ public class Tower
 
     public bool IsInRange(Enemy enemy)
     {
-        // Position de l'ennemi : X = colonne, Y = ligne
-        double dx = enemy.Position.X - Position.Column;
-        double dy = enemy.Position.Y - Position.Row;
-        return dx * dx + dy * dy <= Range * Range;
+        return DistanceSquaredTo(enemy) <= Range * Range;
     }
 
     // Tire sur l'ennemi le plus avancé à portée si le cooldown est écoulé.
@@ -58,9 +56,8 @@ public class Tower
         _cooldownTimer = Math.Max(0, _cooldownTimer - deltaSeconds);
         if (_cooldownTimer > 0) return null;
 
-        Enemy? target = enemies
-            .Where(e => !e.IsDead && IsInRange(e))
-            .MaxBy(e => e.Progress);
+        var candidates = enemies.Where(e => !e.IsDead && IsInRange(e));
+        Enemy? target = Targeting.ChooseTarget(this, candidates);
 
         if (target is null) return null;
 
@@ -74,4 +71,14 @@ public class Tower
     {
         target.TakeDamage(EffectiveDamage);
     }
+
+    public ITargetingStrategy Targeting { get; set; } = new FirstStrategy();
+
+    public double DistanceSquaredTo(Enemy enemy)
+    {
+        double dx = enemy.Position.X - Position.Column;
+        double dy = enemy.Position.Y - Position.Row;
+        return dx * dx + dy * dy;
+    }
+
 }
