@@ -1,0 +1,40 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TowerDefense.App", "src\TowerDefense.App\TowerDefense.App.csproj", "{8B89A646-AE4A-6D19-4831-221C724D393A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TowerDefense.Core", "src\TowerDefense.Core\TowerDefense.Core.csproj", "{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TowerDefense.Tests", "tests\TowerDefense.Tests\TowerDefense.Tests.csproj", "{62074397-8BD9-53AC-41F5-B8F25088B174}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+		Description = Temporary solution created by Avalonia VSCode extension. This solution is used to work around Roslyn's lack of support for SLNX files and old SDK-style projects. If this file wasn't deleted automatically, the extension is likely unexpectedly crashed.
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8B89A646-AE4A-6D19-4831-221C724D393A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B89A646-AE4A-6D19-4831-221C724D393A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B89A646-AE4A-6D19-4831-221C724D393A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B89A646-AE4A-6D19-4831-221C724D393A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62074397-8BD9-53AC-41F5-B8F25088B174}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62074397-8BD9-53AC-41F5-B8F25088B174}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62074397-8BD9-53AC-41F5-B8F25088B174}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62074397-8BD9-53AC-41F5-B8F25088B174}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{8B89A646-AE4A-6D19-4831-221C724D393A} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{F2B6DF5B-FC2D-039C-5C50-7C5349BF1F2E} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{62074397-8BD9-53AC-41F5-B8F25088B174} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+	EndGlobalSection
+EndGlobal

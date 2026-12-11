@@ -397,7 +397,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         GodModeText = zone is not null ? $"Godmode actif : {Math.Ceiling(zone.TimeLeft)} s"
-            : _game.GodModeCooldownLeft > 0 ? $"Godmode dans {Math.Ceiling(_game.GodModeCooldownLeft)} s"
+            : _game.GodModeUsed ? "Godmode utilisé"
             : IsAimingGodMode ? "Clique sur la carte"
             : "Godmode";
     }

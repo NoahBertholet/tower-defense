@@ -63,16 +63,19 @@ public class GodModeTest
     }
 
     [Fact]
-    public void GodMode_WaitsForCooldownBeforeReuse()
+    public void GodMode_OnlyOncePerGame()
     {
         Game game = NewStartedGame();
-        game.ActivateGodMode(new Position(1, 1));
+        Assert.True(game.ActivateGodMode(new Position(1, 1)));
 
+        Assert.True(game.GodModeUsed);
         Assert.False(game.CanUseGodMode);
-        Assert.False(game.ActivateGodMode(new Position(3, 1)));   // encore en recharge
+        Assert.False(game.ActivateGodMode(new Position(3, 1)));   // déjà utilisé
 
-        game.Update(Game.GodModeCooldown);
+        game.Update(100);   // la zone est finie depuis longtemps
 
-        Assert.True(game.CanUseGodMode);
+        Assert.Null(game.GodMode);
+        Assert.False(game.CanUseGodMode);                          // toujours pas réutilisable
+        Assert.False(game.ActivateGodMode(new Position(3, 1)));
     }
 }

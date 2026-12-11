@@ -60,14 +60,15 @@
                         IsEnabled="{Binding CanStart}" FontSize="16" />
                 <Button Content="{Binding GodModeText}" Command="{Binding ToggleGodModeCommand}"
                         IsEnabled="{Binding CanUseGodMode}" FontSize="16"
+                        Width="200" HorizontalContentAlignment="Center"
                         Background="Gold" Foreground="Black" />
-                <TextBlock Text="{Binding WaveText}" FontSize="18" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding WaveText}" FontSize="18" VerticalAlignment="Center" MinWidth="120" />
+                <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0} PV'}" FontSize="18" VerticalAlignment="Center" MinWidth="125" />
+                <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" FontSize="18" VerticalAlignment="Center" MinWidth="100" />
             </StackPanel>
             <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="Bold" Foreground="Orange" />
 
-            <Panel x:Name="MapPanel" PointerMoved="OnMapPointerMoved" PointerExited="OnMapPointerExited">
+            <Panel x:Name="MapPanel" HorizontalAlignment="Left" PointerMoved="OnMapPointerMoved" PointerExited="OnMapPointerExited">
                 <!-- Couche 1 : la grille (cliquable) -->
                 <ItemsControl ItemsSource="{Binding Cells}">
                     <ItemsControl.ItemsPanel>

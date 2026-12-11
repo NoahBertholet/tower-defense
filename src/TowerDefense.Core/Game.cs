@@ -15,7 +15,6 @@ public class Game
     public const double PauseBetweenWaves = 15.0;   // secondes entre la fin d'une vague et la suivante
     public const int WaveBonus = 20;                // or gagné à la fin de chaque vague
     public const double MinGap = 0.5;               // écart minimum entre deux ennemis, en cases
-    public const double GodModeCooldown = 45.0;     // secondes avant de pouvoir relancer le godmode
 
     // ───────────── Champs ─────────────
 
@@ -78,8 +77,8 @@ public class Game
     // ───────────── Propriétés : godmode ─────────────
 
     public GodModeZone? GodMode { get; private set; }          // null = pas de godmode actif
-    public double GodModeCooldownLeft { get; private set; }
-    public bool CanUseGodMode => State == GameState.Playing && GodModeCooldownLeft <= 0;
+    public bool GodModeUsed { get; private set; }               // un seul godmode par partie
+    public bool CanUseGodMode => State == GameState.Playing && !GodModeUsed;
 
     // ───────────── Déroulement de la partie ─────────────
 
@@ -194,13 +193,13 @@ public class Game
     // ───────────── Godmode ─────────────
 
     // Pose une zone de godmode centrée sur « center » (en cases).
-    // Renvoie false si le godmode est encore en recharge ou si la partie n'est pas en cours.
+    // Renvoie false si le godmode a déjà été utilisé dans cette partie ou si la partie n'est pas en cours.
     public bool ActivateGodMode(Position center)
     {
         if (!CanUseGodMode) return false;
 
         GodMode = new GodModeZone(center);
-        GodModeCooldownLeft = GodModeCooldown;
+        GodModeUsed = true;
         ApplyGodMode();   // effet immédiat, sans attendre le prochain Update
         return true;
     }
@@ -302,8 +301,6 @@ public class Game
 
     private void UpdateGodMode(double deltaSeconds)
     {
-        GodModeCooldownLeft = Math.Max(0, GodModeCooldownLeft - deltaSeconds);
-
         if (GodMode is null) return;
         GodMode.Update(deltaSeconds);
         if (GodMode.IsOver)
