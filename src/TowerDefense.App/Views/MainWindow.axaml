@@ -8,7 +8,7 @@
         x:Class="TowerDefense.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="TowerDefense.App">
+        Title="TowerDefense.App" Width="1200" Height="760">
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -50,14 +50,21 @@
         </Style>
     </Window.Styles>
 
-    <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Grid ColumnDefinitions="Auto,340" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0">
 
         <!-- Colonne de gauche : le jeu -->
         <StackPanel Grid.Column="0" Spacing="10">
             <!-- Barre d'infos : bouton, vague, PV, or -->
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <Button Content="Lancer le jeu" Command="{Binding StartGameCommand}"
-                        IsEnabled="{Binding CanStart}" FontSize="16" />
+                <!-- Au même endroit : « Lancer le jeu » avant le début, « Recommencer » ensuite -->
+                <Panel Width="140">
+                    <Button Content="Lancer le jeu" Command="{Binding StartGameCommand}"
+                            IsVisible="{Binding CanStart}" FontSize="16"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <Button Content="Recommencer" Command="{Binding RestartGameCommand}"
+                            IsVisible="{Binding !CanStart}" FontSize="16"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                </Panel>
                 <Button Content="{Binding GodModeText}" Command="{Binding ToggleGodModeCommand}"
                         IsEnabled="{Binding CanUseGodMode}" FontSize="16"
                         Width="200" HorizontalContentAlignment="Center"
@@ -204,7 +211,7 @@
         <!-- Colonne de droite : la boutique, puis la tour sélectionnée -->
         <StackPanel Grid.Column="1" Spacing="10" Margin="20,0,0,0" VerticalAlignment="Top">
             <!-- Les tours qu'on peut bâtir -->
-            <Border Padding="10" Width="220" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
+            <Border Padding="10" Width="220" HorizontalAlignment="Left" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
                 <StackPanel Spacing="8">
                     <TextBlock Text="Tours à bâtir" FontSize="16" FontWeight="Bold" />
                     <ListBox ItemsSource="{Binding Stock}" SelectedItem="{Binding SelectedStock}">
@@ -226,7 +233,7 @@
             </Border>
 
             <!-- Panneau de la tour sélectionnée (visible seulement si une tour est sélectionnée) -->
-            <Border Padding="10" Width="220" CornerRadius="6" BorderBrush="Magenta" BorderThickness="1"
+            <Border Padding="10" Width="220" HorizontalAlignment="Left" CornerRadius="6" BorderBrush="Magenta" BorderThickness="1"
                     IsVisible="{Binding SelectedTower, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="{Binding SelectedTower.Name}" FontSize="16" FontWeight="Bold" />
@@ -255,10 +262,12 @@
             </Border>
 
             <!-- Fin de partie : enregistrer son score et voir le top 10 -->
-            <Border Padding="10" Width="320" CornerRadius="6" BorderBrush="Gold" BorderThickness="2"
+            <Border Padding="10" Width="320" HorizontalAlignment="Left" CornerRadius="6" BorderBrush="Gold" BorderThickness="2"
                     IsVisible="{Binding IsGameOver}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="Fin de partie" FontSize="16" FontWeight="Bold" />
+                    <Button Content="Rejouer" Command="{Binding RestartGameCommand}"
+                            FontSize="16" Background="Gold" Foreground="Black" />
                     <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanSaveScore}">
                         <TextBox Text="{Binding PlayerName}" Width="160" PlaceholderText="Ton nom" />
                         <Button Content="Enregistrer" Command="{Binding SaveScoreCommand}" />

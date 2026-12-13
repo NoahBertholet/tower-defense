@@ -22,7 +22,9 @@ public partial class MainViewModel : ViewModelBase
 {
     // ───────────── Champs ─────────────
 
-    private readonly Game _game;
+    private readonly Map _map;
+    private readonly string _wavesPath;
+    private Game _game;   // pas readonly : « Recommencer » crée une nouvelle partie
     private readonly HighScoreTable _highScores = new(new JsonHighScoreRepository(JsonHighScoreRepository.DefaultPath));
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch = new();
@@ -34,37 +36,29 @@ public partial class MainViewModel : ViewModelBase
     {
         // La carte
         string mapPath = Path.Combine(AppContext.BaseDirectory, "Maps", "level1.txt");
-        Map map = MapLoader.FromFile(mapPath);
+        _map = MapLoader.FromFile(mapPath);
 
-        Columns = map.Columns;
-        for (int r = 0; r < map.Rows; r++)
-            for (int c = 0; c < map.Columns; c++)
+        Columns = _map.Columns;
+        for (int r = 0; r < _map.Rows; r++)
+            for (int c = 0; c < _map.Columns; c++)
             {
                 var position = new GridPosition(r, c);
-                Cells.Add(new CellViewModel(position, map.GetCell(position)));
+                Cells.Add(new CellViewModel(position, _map.GetCell(position)));
             }
-
-        // La partie, avec ses vagues
-        string wavesPath = Path.Combine(AppContext.BaseDirectory, "Maps", "waves.txt");
-        _game = new Game(map, baseHealth: 20, startingGold: 100, waves: WaveLoader.FromFile(wavesPath));
-
-        StopCellLeft = _game.StopCell.Column * EnemyViewModel.CellSize + 22;
-        StopCellTop = _game.StopCell.Row * EnemyViewModel.CellSize + 22;
-        BaseHealth = _game.BaseHealth;
-        Gold = _game.Gold;
-
-        // Le canon de la base
-        Tower cannon = _game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
-        Towers.Add(new TowerViewModel(cannon));
 
         // Les tours du magasin
         foreach (TowerType type in TowerType.All)
             Stock.Add(new TowerStockViewModel(type));
         SelectedStock = Stock.FirstOrDefault();
 
-        RefreshStatus();
-        RefreshHighScores(null);
-        RefreshGodMode();
+        // La partie, avec ses vagues
+        _wavesPath = Path.Combine(AppContext.BaseDirectory, "Maps", "waves.txt");
+        _game = CreateGame();
+
+        StopCellLeft = _game.StopCell.Column * EnemyViewModel.CellSize + 22;
+        StopCellTop = _game.StopCell.Row * EnemyViewModel.CellSize + 22;
+
+        ResetView();
 
 
         // La boucle de jeu : environ 60 images par seconde
@@ -203,6 +197,14 @@ public partial class MainViewModel : ViewModelBase
         Gold = _game.Gold;
     }
 
+    // Bouton « Recommencer » : nouvelle partie sans relancer l'application
+    [RelayCommand]
+    private void RestartGame()
+    {
+        _game = CreateGame();
+        ResetView();
+    }
+
     // Bouton « Enregistrer » : une seule fois par partie
     [RelayCommand]
     private void SaveScore()
@@ -280,6 +282,38 @@ public partial class MainViewModel : ViewModelBase
         IsAimVisible = false;
         RefreshGodMode();
         return true;
+    }
+
+    // ───────────── Création / remise à zéro d'une partie ─────────────
+
+    // Nouvelle partie : même carte, vagues relues, canon de la base installé
+    private Game CreateGame()
+    {
+        var game = new Game(_map, baseHealth: 20, startingGold: 100, waves: WaveLoader.FromFile(_wavesPath));
+        game.InstallBaseCannon(damage: 20, range: 1.5, cooldown: 1.0);
+        return game;
+    }
+
+    // Remet l'écran dans l'état d'une partie qui n'a pas encore commencé
+    private void ResetView()
+    {
+        Enemies.Clear();
+        BurningZones.Clear();
+        Towers.Clear();
+        Towers.Add(new TowerViewModel(_game.BaseCannon!));   // le canon de la base
+
+        SelectedTower = null;
+        IsAimingGodMode = false;
+        IsAimVisible = false;
+        IsGameOver = false;
+        CanSaveScore = false;
+        HasEnemiesAtBase = false;
+        BaseHealth = _game.BaseHealth;
+        Gold = _game.Gold;
+
+        RefreshStatus();
+        RefreshHighScores(null);
+        RefreshGodMode();
     }
 
     // ───────────── Boucle de jeu ─────────────
